@@ -84,13 +84,16 @@ test('widget detects navigation targets from tags and user prompts', () => {
 
 test('DAW mode integrates into top transport bar and removes floating bottom button', () => {
   const appSource = readFileSync(new URL('../app.html', import.meta.url), 'utf8');
+  const dawCssSource = readFileSync(new URL('../daw/app.css', import.meta.url), 'utf8');
   const widgetSource = readFileSync(new URL('../widget/chat-widget.js', import.meta.url), 'utf8');
 
-  // Verify app.html contains header trigger and data-mode="daw"
+  // Verify app.html contains header trigger, external DAW stylesheet/script, and data-mode="daw"
   assert.match(appSource, /id="btn-daw-ai"/);
   assert.match(appSource, /data-wave-chat-toggle/);
   assert.match(appSource, /data-mode="daw"/);
-  assert.match(appSource, /\.transport-ai-btn/);
+  assert.match(appSource, /daw\/app\.css/);
+  assert.match(appSource, /daw\/legacy-engine\.js/);
+  assert.match(dawCssSource, /\.transport-ai-btn/);
 
   // Verify chat-widget.js contains DAW mode styles hiding floating launcher
   assert.match(widgetSource, /:host\(\[data-mode="daw"\]\)\s*\.chat-launcher-btn\s*\{\s*display:\s*none\s*!important;/);
