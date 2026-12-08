@@ -2471,7 +2471,7 @@ function openGalleryLightbox(index) {
     if (!lb.classList.contains('active')) galleryLightboxTrigger = document.activeElement;
     galleryLightboxIndex = (index + GALLERY_ITEMS.length) % GALLERY_ITEMS.length;
     const item = GALLERY_ITEMS[galleryLightboxIndex];
-    lbImg.src = item.image;
+    lbImg.src = item.image.replace('images/gallery/', 'images/gallery/full/v1/').replace(/\.jpg$/, '.webp');
     lbImg.alt = item.title;
     if (lbTag) lbTag.textContent = item.badge;
     if (lbTitle) lbTitle.textContent = item.title;

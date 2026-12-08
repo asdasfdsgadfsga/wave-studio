@@ -1,8 +1,8 @@
-// Pages static assets return 200 for Range requests. Serve the two A/B WAVs
+// Pages static assets return 200 for Range requests. Serve the two A/B demo tracks
 // with byte ranges so browsers can seek before downloading the entire track.
 export async function onRequest({ request, env, next }) {
     const url = new URL(request.url);
-    if (!/^\/audio\/demo_(raw|mastered)\.wav$/.test(url.pathname) ||
+    if (!/^\/audio\/demo_(raw|mastered)\.(wav|mp3)$/.test(url.pathname) ||
         !['GET', 'HEAD'].includes(request.method)) return next();
 
     url.search = '';

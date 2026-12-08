@@ -7,12 +7,13 @@
     <meta name="description" content="WaveProdMusic - Профессиональная студия звукозаписи и браузерная DAW. Запись вокала, сведение, мастеринг, биты.">
     <meta name="keywords" content="звукозапись, студия звукозаписи, сведение, мастеринг, создание битов, DAW онлайн">
     <title>WaveMusic | Студия звукозаписи со встроенной DAW</title>
-    <!-- Предзагрузка шрифтов для ускорения отрисовки -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-    <link rel="stylesheet" href="style.css">
+    <!-- Предзагрузка локальных шрифтов для мгновенной отрисовки без внешних запросов -->
+    <link rel="preload" href="fonts/montserrat/v31/cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/montserrat/v31/latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="style.css?v=2.1">
+    <link rel="stylesheet" href="assets/tailwind.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"></noscript>
 
 </head>
 <body>
@@ -277,8 +278,8 @@
                     </div>
 
                     <!-- Скрытые аудио-теги для точной синхронизации -->
-                    <audio id="ab-audio-raw" src="audio/demo_raw.wav?v=seek-2" preload="none"></audio>
-                    <audio id="ab-audio-mastered" src="audio/demo_mastered.wav?v=seek-2" preload="none"></audio>
+                    <audio id="ab-audio-raw" src="audio/demo_raw.mp3?v=opt-1" preload="none"></audio>
+                    <audio id="ab-audio-mastered" src="audio/demo_mastered.mp3?v=opt-1" preload="none"></audio>
                 </div>
 
                 <div class="showcase-cta">
@@ -306,7 +307,7 @@
                                 <div class="gear-card">
                                     <div class="gear-card-glow"></div>
                                     <div class="gear-img-box">
-                                        <img src="images/gear/neumann_u87.jpg" alt="Neumann U87 Ai" class="gear-img" loading="lazy" width="800" height="1200">
+                                        <img src="images/gear/webp/neumann_u87.webp" alt="Neumann U87 Ai" class="gear-img" loading="lazy" decoding="async" width="800" height="1200">
                                         <span class="gear-status-dot" title="В строю"></span>
                                     </div>
                                     <div class="gear-card-body">
@@ -330,7 +331,7 @@
                                 <div class="gear-card">
                                     <div class="gear-card-glow"></div>
                                     <div class="gear-img-box">
-                                        <img src="images/gear/apollo_x8.jpg" alt="Universal Audio Apollo x8" class="gear-img" loading="lazy" width="800" height="533">
+                                        <img src="images/gear/webp/apollo_x8.webp" alt="Universal Audio Apollo x8" class="gear-img" loading="lazy" decoding="async" width="800" height="533">
                                         <span class="gear-status-dot" title="В строю"></span>
                                     </div>
                                     <div class="gear-card-body">
@@ -354,7 +355,7 @@
                                 <div class="gear-card">
                                     <div class="gear-card-glow"></div>
                                     <div class="gear-img-box">
-                                        <img src="images/gear/tube_tech.jpg" alt="Tube-Tech CL 1B" class="gear-img" loading="lazy" width="800" height="533">
+                                        <img src="images/gear/webp/tube_tech.webp" alt="Tube-Tech CL 1B" class="gear-img" loading="lazy" decoding="async" width="800" height="533">
                                         <span class="gear-status-dot" title="В строю"></span>
                                     </div>
                                     <div class="gear-card-body">
@@ -378,7 +379,7 @@
                                 <div class="gear-card">
                                     <div class="gear-card-glow"></div>
                                     <div class="gear-img-box">
-                                        <img src="images/gear/genelec_monitor.jpg" alt="Genelec 8351B SAM" class="gear-img" loading="lazy" width="800" height="533">
+                                        <img src="images/gear/webp/genelec_monitor.webp" alt="Genelec 8351B SAM" class="gear-img" loading="lazy" decoding="async" width="800" height="533">
                                         <span class="gear-status-dot" title="В строю"></span>
                                     </div>
                                     <div class="gear-card-body">
@@ -402,7 +403,7 @@
                                 <div class="gear-card">
                                     <div class="gear-card-glow"></div>
                                     <div class="gear-img-box">
-                                        <img src="images/gear/beyerdynamic_headphones.jpg" alt="Beyerdynamic DT 1990 Pro" class="gear-img" loading="lazy" width="800" height="533">
+                                        <img src="images/gear/webp/beyerdynamic_headphones.webp" alt="Beyerdynamic DT 1990 Pro" class="gear-img" loading="lazy" decoding="async" width="800" height="533">
                                         <span class="gear-status-dot" title="В строю"></span>
                                     </div>
                                     <div class="gear-card-body">
@@ -426,7 +427,7 @@
                                 <div class="gear-card">
                                     <div class="gear-card-glow"></div>
                                     <div class="gear-img-box">
-                                        <img src="images/gear/moog_synth.jpg" alt="Moog Sub 37" class="gear-img" loading="lazy" width="800" height="600">
+                                        <img src="images/gear/webp/moog_synth.webp" alt="Moog Sub 37" class="gear-img" loading="lazy" decoding="async" width="800" height="600">
                                         <span class="gear-status-dot" title="В строю"></span>
                                     </div>
                                     <div class="gear-card-body">
@@ -450,7 +451,7 @@
                                 <div class="gear-card">
                                     <div class="gear-card-glow"></div>
                                     <div class="gear-img-box">
-                                        <img src="images/gear/ssl_bus_comp.jpg" alt="SSL G-Master Bus Compressor" class="gear-img" loading="lazy" width="800" height="533">
+                                        <img src="images/gear/webp/ssl_bus_comp.webp" alt="SSL G-Master Bus Compressor" class="gear-img" loading="lazy" decoding="async" width="800" height="533">
                                         <span class="gear-status-dot" title="В строю"></span>
                                     </div>
                                     <div class="gear-card-body">
@@ -474,7 +475,7 @@
                                 <div class="gear-card">
                                     <div class="gear-card-glow"></div>
                                     <div class="gear-img-box">
-                                        <img src="images/gear/shure_sm7b.jpg" alt="Shure SM7B" class="gear-img" loading="lazy" width="800" height="533">
+                                        <img src="images/gear/webp/shure_sm7b.webp" alt="Shure SM7B" class="gear-img" loading="lazy" decoding="async" width="800" height="533">
                                         <span class="gear-status-dot" title="В строю"></span>
                                     </div>
                                     <div class="gear-card-body">
@@ -498,7 +499,7 @@
                                 <div class="gear-card">
                                     <div class="gear-card-glow"></div>
                                     <div class="gear-img-box">
-                                        <img src="images/gear/neumann_u87.jpg" alt="Neumann U87 Ai" class="gear-img" loading="lazy" width="800" height="1200">
+                                        <img src="images/gear/webp/neumann_u87.webp" alt="Neumann U87 Ai" class="gear-img" loading="lazy" decoding="async" width="800" height="1200">
                                         <span class="gear-status-dot" title="В строю"></span>
                                     </div>
                                     <div class="gear-card-body">
@@ -522,7 +523,7 @@
                                 <div class="gear-card">
                                     <div class="gear-card-glow"></div>
                                     <div class="gear-img-box">
-                                        <img src="images/gear/apollo_x8.jpg" alt="Universal Audio Apollo x8" class="gear-img" loading="lazy" width="800" height="533">
+                                        <img src="images/gear/webp/apollo_x8.webp" alt="Universal Audio Apollo x8" class="gear-img" loading="lazy" decoding="async" width="800" height="533">
                                         <span class="gear-status-dot" title="В строю"></span>
                                     </div>
                                     <div class="gear-card-body">
@@ -546,7 +547,7 @@
                                 <div class="gear-card">
                                     <div class="gear-card-glow"></div>
                                     <div class="gear-img-box">
-                                        <img src="images/gear/tube_tech.jpg" alt="Tube-Tech CL 1B" class="gear-img" loading="lazy" width="800" height="533">
+                                        <img src="images/gear/webp/tube_tech.webp" alt="Tube-Tech CL 1B" class="gear-img" loading="lazy" decoding="async" width="800" height="533">
                                         <span class="gear-status-dot" title="В строю"></span>
                                     </div>
                                     <div class="gear-card-body">
@@ -570,7 +571,7 @@
                                 <div class="gear-card">
                                     <div class="gear-card-glow"></div>
                                     <div class="gear-img-box">
-                                        <img src="images/gear/genelec_monitor.jpg" alt="Genelec 8351B SAM" class="gear-img" loading="lazy" width="800" height="533">
+                                        <img src="images/gear/webp/genelec_monitor.webp" alt="Genelec 8351B SAM" class="gear-img" loading="lazy" decoding="async" width="800" height="533">
                                         <span class="gear-status-dot" title="В строю"></span>
                                     </div>
                                     <div class="gear-card-body">
@@ -594,7 +595,7 @@
                                 <div class="gear-card">
                                     <div class="gear-card-glow"></div>
                                     <div class="gear-img-box">
-                                        <img src="images/gear/beyerdynamic_headphones.jpg" alt="Beyerdynamic DT 1990 Pro" class="gear-img" loading="lazy" width="800" height="533">
+                                        <img src="images/gear/webp/beyerdynamic_headphones.webp" alt="Beyerdynamic DT 1990 Pro" class="gear-img" loading="lazy" decoding="async" width="800" height="533">
                                         <span class="gear-status-dot" title="В строю"></span>
                                     </div>
                                     <div class="gear-card-body">
@@ -618,7 +619,7 @@
                                 <div class="gear-card">
                                     <div class="gear-card-glow"></div>
                                     <div class="gear-img-box">
-                                        <img src="images/gear/moog_synth.jpg" alt="Moog Sub 37" class="gear-img" loading="lazy" width="800" height="600">
+                                        <img src="images/gear/webp/moog_synth.webp" alt="Moog Sub 37" class="gear-img" loading="lazy" decoding="async" width="800" height="600">
                                         <span class="gear-status-dot" title="В строю"></span>
                                     </div>
                                     <div class="gear-card-body">
@@ -642,7 +643,7 @@
                                 <div class="gear-card">
                                     <div class="gear-card-glow"></div>
                                     <div class="gear-img-box">
-                                        <img src="images/gear/ssl_bus_comp.jpg" alt="SSL G-Master Bus Compressor" class="gear-img" loading="lazy" width="800" height="533">
+                                        <img src="images/gear/webp/ssl_bus_comp.webp" alt="SSL G-Master Bus Compressor" class="gear-img" loading="lazy" decoding="async" width="800" height="533">
                                         <span class="gear-status-dot" title="В строю"></span>
                                     </div>
                                     <div class="gear-card-body">
@@ -666,7 +667,7 @@
                                 <div class="gear-card">
                                     <div class="gear-card-glow"></div>
                                     <div class="gear-img-box">
-                                        <img src="images/gear/shure_sm7b.jpg" alt="Shure SM7B" class="gear-img" loading="lazy" width="800" height="533">
+                                        <img src="images/gear/webp/shure_sm7b.webp" alt="Shure SM7B" class="gear-img" loading="lazy" decoding="async" width="800" height="533">
                                         <span class="gear-status-dot" title="В строю"></span>
                                     </div>
                                     <div class="gear-card-body">
@@ -728,7 +729,7 @@
                                     <div class="review-card-glow"></div>
                                     <div class="review-top">
                                         <div class="review-avatar-box">
-                                            <img src="images/artists/artist_1.jpg" alt="Alysia" class="review-avatar" loading="lazy" width="720" height="720">
+                                            <img src="images/artists/webp/artist_1.webp" alt="Alysia" class="review-avatar" loading="lazy" decoding="async" width="720" height="720">
                                             <span class="review-verified-badge" title="Верифицированный артист">✓</span>
                                         </div>
                                         <div class="review-author-meta">
@@ -756,7 +757,7 @@
                                     <div class="review-card-glow review-card-glow--bad"></div>
                                     <div class="review-top">
                                         <div class="review-avatar-box review-avatar-box--m1k">
-                                            <img src="images/artists/artist_m1klussshevskiy.jpg" alt="M1klussshevskiy" class="review-avatar" loading="lazy" width="1024" height="768">
+                                            <img src="images/artists/webp/artist_m1klussshevskiy.webp" alt="M1klussshevskiy" class="review-avatar" loading="lazy" decoding="async" width="1024" height="768">
                                             <span class="review-verified-badge review-bad-badge" title="Крайне недовольный артист">✕</span>
                                         </div>
                                         <div class="review-author-meta">
@@ -789,7 +790,7 @@
                                     <div class="review-card-glow"></div>
                                     <div class="review-top">
                                         <div class="review-avatar-box">
-                                            <img src="images/artists/artist_2.jpg" alt="Mark G" class="review-avatar" loading="lazy" width="824" height="972">
+                                            <img src="images/artists/webp/artist_2.webp" alt="Mark G" class="review-avatar" loading="lazy" decoding="async" width="824" height="972">
                                             <span class="review-verified-badge" title="Верифицированный артист">✓</span>
                                         </div>
                                         <div class="review-author-meta">
@@ -817,7 +818,7 @@
                                     <div class="review-card-glow"></div>
                                     <div class="review-top">
                                         <div class="review-avatar-box">
-                                            <img src="images/artists/artist_3.jpg" alt="Eva Ray" class="review-avatar" loading="lazy" width="800" height="999">
+                                            <img src="images/artists/webp/artist_3.webp" alt="Eva Ray" class="review-avatar" loading="lazy" decoding="async" width="800" height="999">
                                             <span class="review-verified-badge" title="Верифицированный артист">✓</span>
                                         </div>
                                         <div class="review-author-meta">
@@ -845,7 +846,7 @@
                                     <div class="review-card-glow"></div>
                                     <div class="review-top">
                                         <div class="review-avatar-box">
-                                            <img src="images/artists/artist_4.jpg" alt="Kai Prod" class="review-avatar" loading="lazy" width="720" height="957">
+                                            <img src="images/artists/webp/artist_4.webp" alt="Kai Prod" class="review-avatar" loading="lazy" decoding="async" width="720" height="957">
                                             <span class="review-verified-badge" title="Верифицированный артист">✓</span>
                                         </div>
                                         <div class="review-author-meta">
@@ -871,7 +872,7 @@
                                     <div class="review-card-glow"></div>
                                     <div class="review-top">
                                         <div class="review-avatar-box">
-                                            <img src="images/artists/artist_6.jpg" alt="Kai Prod2" class="review-avatar" loading="lazy" width="960" height="1280">
+                                            <img src="images/artists/webp/artist_6.webp" alt="Kai Prod2" class="review-avatar" loading="lazy" decoding="async" width="960" height="1280">
                                             <span class="review-verified-badge" title="Верифицированный артист">✓</span>
                                         </div>
                                         <div class="review-author-meta">
@@ -898,7 +899,7 @@
                                     <div class="review-card-glow"></div>
                                     <div class="review-top">
                                         <div class="review-avatar-box">
-                                            <img src="images/artists/artist_5.jpg" alt="Roman Shok" class="review-avatar" loading="lazy" width="724" height="791">
+                                            <img src="images/artists/webp/artist_5.webp" alt="Roman Shok" class="review-avatar" loading="lazy" decoding="async" width="724" height="791">
                                             <span class="review-verified-badge" title="Верифицированный артист">✓</span>
                                         </div>
                                         <div class="review-author-meta">
@@ -928,7 +929,7 @@
                                     <div class="review-card-glow"></div>
                                     <div class="review-top">
                                         <div class="review-avatar-box">
-                                            <img src="images/artists/artist_1.jpg" alt="Alysia" class="review-avatar" loading="lazy" width="720" height="720">
+                                            <img src="images/artists/webp/artist_1.webp" alt="Alysia" class="review-avatar" loading="lazy" decoding="async" width="720" height="720">
                                             <span class="review-verified-badge" title="Верифицированный артист">✓</span>
                                         </div>
                                         <div class="review-author-meta">
@@ -956,7 +957,7 @@
                                     <div class="review-card-glow review-card-glow--bad"></div>
                                     <div class="review-top">
                                         <div class="review-avatar-box review-avatar-box--m1k">
-                                            <img src="images/artists/artist_m1klussshevskiy.jpg" alt="M1klussshevskiy" class="review-avatar" loading="lazy" width="1024" height="768">
+                                            <img src="images/artists/webp/artist_m1klussshevskiy.webp" alt="M1klussshevskiy" class="review-avatar" loading="lazy" decoding="async" width="1024" height="768">
                                             <span class="review-verified-badge review-bad-badge" title="Крайне недовольный артист">✕</span>
                                         </div>
                                         <div class="review-author-meta">
@@ -989,7 +990,7 @@
                                     <div class="review-card-glow"></div>
                                     <div class="review-top">
                                         <div class="review-avatar-box">
-                                            <img src="images/artists/artist_2.jpg" alt="Mark G" class="review-avatar" loading="lazy" width="824" height="972">
+                                            <img src="images/artists/webp/artist_2.webp" alt="Mark G" class="review-avatar" loading="lazy" decoding="async" width="824" height="972">
                                             <span class="review-verified-badge" title="Верифицированный артист">✓</span>
                                         </div>
                                         <div class="review-author-meta">
@@ -1017,7 +1018,7 @@
                                     <div class="review-card-glow"></div>
                                     <div class="review-top">
                                         <div class="review-avatar-box">
-                                            <img src="images/artists/artist_3.jpg" alt="Eva Ray" class="review-avatar" loading="lazy" width="800" height="999">
+                                            <img src="images/artists/webp/artist_3.webp" alt="Eva Ray" class="review-avatar" loading="lazy" decoding="async" width="800" height="999">
                                             <span class="review-verified-badge" title="Верифицированный артист">✓</span>
                                         </div>
                                         <div class="review-author-meta">
@@ -1045,7 +1046,7 @@
                                     <div class="review-card-glow"></div>
                                     <div class="review-top">
                                         <div class="review-avatar-box">
-                                            <img src="images/artists/artist_4.jpg" alt="Kai Prod" class="review-avatar" loading="lazy" width="720" height="957">
+                                            <img src="images/artists/webp/artist_4.webp" alt="Kai Prod" class="review-avatar" loading="lazy" decoding="async" width="720" height="957">
                                             <span class="review-verified-badge" title="Верифицированный артист">✓</span>
                                         </div>
                                         <div class="review-author-meta">
@@ -1071,7 +1072,7 @@
                                     <div class="review-card-glow"></div>
                                     <div class="review-top">
                                         <div class="review-avatar-box">
-                                            <img src="images/artists/artist_6.jpg" alt="Kai Prod2" class="review-avatar" loading="lazy" width="960" height="1280">
+                                            <img src="images/artists/webp/artist_6.webp" alt="Kai Prod2" class="review-avatar" loading="lazy" decoding="async" width="960" height="1280">
                                             <span class="review-verified-badge" title="Верифицированный артист">✓</span>
                                         </div>
                                         <div class="review-author-meta">
@@ -1098,7 +1099,7 @@
                                     <div class="review-card-glow"></div>
                                     <div class="review-top">
                                         <div class="review-avatar-box">
-                                            <img src="images/artists/artist_5.jpg" alt="Roman Shok" class="review-avatar" loading="lazy" width="724" height="791">
+                                            <img src="images/artists/webp/artist_5.webp" alt="Roman Shok" class="review-avatar" loading="lazy" decoding="async" width="724" height="791">
                                             <span class="review-verified-badge" title="Верифицированный артист">✓</span>
                                         </div>
                                         <div class="review-author-meta">
@@ -1128,7 +1129,7 @@
                                     <div class="review-card-glow"></div>
                                     <div class="review-top">
                                         <div class="review-avatar-box">
-                                            <img src="images/artists/artist_1.jpg" alt="Alysia" class="review-avatar" loading="lazy" width="720" height="720">
+                                            <img src="images/artists/webp/artist_1.webp" alt="Alysia" class="review-avatar" loading="lazy" decoding="async" width="720" height="720">
                                             <span class="review-verified-badge" title="Верифицированный артист">✓</span>
                                         </div>
                                         <div class="review-author-meta">
@@ -1156,7 +1157,7 @@
                                     <div class="review-card-glow review-card-glow--bad"></div>
                                     <div class="review-top">
                                         <div class="review-avatar-box review-avatar-box--m1k">
-                                            <img src="images/artists/artist_m1klussshevskiy.jpg" alt="M1klussshevskiy" class="review-avatar" loading="lazy" width="1024" height="768">
+                                            <img src="images/artists/webp/artist_m1klussshevskiy.webp" alt="M1klussshevskiy" class="review-avatar" loading="lazy" decoding="async" width="1024" height="768">
                                             <span class="review-verified-badge review-bad-badge" title="Крайне недовольный артист">✕</span>
                                         </div>
                                         <div class="review-author-meta">
@@ -1189,7 +1190,7 @@
                                     <div class="review-card-glow"></div>
                                     <div class="review-top">
                                         <div class="review-avatar-box">
-                                            <img src="images/artists/artist_2.jpg" alt="Mark G" class="review-avatar" loading="lazy" width="824" height="972">
+                                            <img src="images/artists/webp/artist_2.webp" alt="Mark G" class="review-avatar" loading="lazy" decoding="async" width="824" height="972">
                                             <span class="review-verified-badge" title="Верифицированный артист">✓</span>
                                         </div>
                                         <div class="review-author-meta">
@@ -1217,7 +1218,7 @@
                                     <div class="review-card-glow"></div>
                                     <div class="review-top">
                                         <div class="review-avatar-box">
-                                            <img src="images/artists/artist_3.jpg" alt="Eva Ray" class="review-avatar" loading="lazy" width="800" height="999">
+                                            <img src="images/artists/webp/artist_3.webp" alt="Eva Ray" class="review-avatar" loading="lazy" decoding="async" width="800" height="999">
                                             <span class="review-verified-badge" title="Верифицированный артист">✓</span>
                                         </div>
                                         <div class="review-author-meta">
@@ -1245,7 +1246,7 @@
                                     <div class="review-card-glow"></div>
                                     <div class="review-top">
                                         <div class="review-avatar-box">
-                                            <img src="images/artists/artist_4.jpg" alt="Kai Prod" class="review-avatar" loading="lazy" width="720" height="957">
+                                            <img src="images/artists/webp/artist_4.webp" alt="Kai Prod" class="review-avatar" loading="lazy" decoding="async" width="720" height="957">
                                             <span class="review-verified-badge" title="Верифицированный артист">✓</span>
                                         </div>
                                         <div class="review-author-meta">
@@ -1271,7 +1272,7 @@
                                     <div class="review-card-glow"></div>
                                     <div class="review-top">
                                         <div class="review-avatar-box">
-                                            <img src="images/artists/artist_6.jpg" alt="Kai Prod2" class="review-avatar" loading="lazy" width="960" height="1280">
+                                            <img src="images/artists/webp/artist_6.webp" alt="Kai Prod2" class="review-avatar" loading="lazy" decoding="async" width="960" height="1280">
                                             <span class="review-verified-badge" title="Верифицированный артист">✓</span>
                                         </div>
                                         <div class="review-author-meta">
@@ -1298,7 +1299,7 @@
                                     <div class="review-card-glow"></div>
                                     <div class="review-top">
                                         <div class="review-avatar-box">
-                                            <img src="images/artists/artist_5.jpg" alt="Roman Shok" class="review-avatar" loading="lazy" width="724" height="791">
+                                            <img src="images/artists/webp/artist_5.webp" alt="Roman Shok" class="review-avatar" loading="lazy" decoding="async" width="724" height="791">
                                             <span class="review-verified-badge" title="Верифицированный артист">✓</span>
                                         </div>
                                         <div class="review-author-meta">
@@ -1635,7 +1636,7 @@
                 </div>
                 <div class="daw-promo-image-wrap">
                     <div class="daw-promo-image-card">
-                        <img src="daw_promo_forest.jpg" alt="WaveMusic DAW Interface" loading="lazy" decoding="async" width="1024" height="516">
+                        <img src="images/site/v1/daw-promo-forest.webp" alt="WaveMusic DAW Interface" loading="lazy" decoding="async" width="1024" height="516">
                     </div>
                 </div>
             </div>
@@ -1693,7 +1694,7 @@
     </div>
 
     <script defer src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-    <script src="script.js" defer></script>
+    <script src="script.js?v=2.1" defer></script>
     <script src="booking.js" defer></script>
 
     <!-- Встраиваемый AI Чат-бот поддержки (кнопка в левом нижнем углу) -->

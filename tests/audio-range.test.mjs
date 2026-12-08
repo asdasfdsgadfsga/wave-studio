@@ -61,6 +61,8 @@ test('HEAD advertises seeking and unrelated audio keeps its existing route', asy
     assert.equal((await response.arrayBuffer()).byteLength, 0);
     assert.equal((await requestAudio({}, 'GET', '/audio/m1klussshevskiy_ttg.mp3')).status, 202);
     assert.equal((await requestAudio({}, 'POST')).status, 202);
+    assert.equal((await requestAudio({ Range: 'bytes=0-9' }, 'GET', '/audio/demo_raw.mp3?v=opt-1')).status, 206);
+    assert.equal((await requestAudio({ Range: 'bytes=0-9' }, 'GET', '/audio/demo_mastered.mp3?v=opt-1')).status, 206);
 });
 
 test('Pages assets without Content-Length still support seeking and HEAD', async () => {

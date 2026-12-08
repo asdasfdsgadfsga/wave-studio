@@ -4,8 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WaveMusic Studio Pro | Web DAW</title>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/montserrat/v31/cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/montserrat/v31/latin.woff2" as="font" type="font/woff2" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
 <style>
+@font-face {
+  font-family: 'Montserrat'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url('fonts/montserrat/v31/cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Montserrat'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url('fonts/montserrat/v31/latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Montserrat'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url('fonts/montserrat/v31/latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 
 :root {
@@ -1392,6 +1410,7 @@ html, body {
 /* DRAG HIGHLIGHT */
 .drop-hl { outline: 2px dashed var(--purple-light) !important; background: var(--purple-dim) !important; }
 </style>
+<link rel="stylesheet" href="daw/studio.css">
 </head>
 <body>
 
@@ -2017,6 +2036,7 @@ function playSampleBuf(buf, ch, t) {
 
 function triggerCh(ch, t) {
   initAC();
+  if (window.WaveStudio?.previewDrum) return window.WaveStudio.previewDrum(ch, t);
   if (ch.sampleBuf) { playSampleBuf(ch.sampleBuf, ch, t); return; }
   switch (ch.synthType) {
     case 'kick':    synthKick(t, ch.volume, ch.pitch); break;
@@ -2049,6 +2069,7 @@ let prPresetType = 'synth_pluck'; // synth_pluck, synth_lead, synth_808, synth_b
 // Play note (custom sample or synth preset)
 function playPianoNoteSound(fullNote, dur = 0.45, time = null) {
   initAC();
+  if (window.WaveStudio?.previewNote) return window.WaveStudio.previewNote(fullNote, dur, time);
   const t = (time !== null && time !== undefined) ? time : AC.currentTime;
 
   // 1. If custom sample is active, play it pitched chromatically (C4 = 60 is root 1.0x)
@@ -2185,7 +2206,7 @@ let rafHandle = null;
 const LOOKAHEAD = 0.12;
 
 function stepSec() { return (60 / bpm / 4) * (halftimeOn ? 2 : 1); }
-function loopSec() { return stepSec() * getStepsCount(); }
+function loopSec() { return window.WaveStudio?.duration() ?? stepSec() * getStepsCount(); }
 
 let nextScheduleTime = 0;
 let nextScheduleStep = 0;
@@ -2204,6 +2225,7 @@ function scheduleStep(step, t) {
 }
 
 function scheduleAhead() {
+  if (window.WaveStudio) return window.WaveStudio.schedule();
   if (!AC) return;
   const ahead = AC.currentTime + LOOKAHEAD;
   const total = getStepsCount();
@@ -2238,6 +2260,10 @@ function rafLoop() {
 }
 
 function drawPlayheads(frac) {
+  if (window.WaveStudio) {
+    window.WaveStudio.draw(frac);
+    frac = window.WaveStudio.editorFraction(frac);
+  }
   const total = getStepsCount();
   const currentStepIndex = Math.floor(frac * total);
 
@@ -2288,6 +2314,7 @@ function doPlay() {
   startAcTime = AC.currentTime;
   if (!paused) { startElapsed = 0; nextScheduleStep = 0; }
   nextScheduleTime = AC.currentTime + 0.02;
+  window.WaveStudio?.preparePlay();
   playing = true; paused = false;
 
   scheduleAhead();
@@ -2305,6 +2332,8 @@ function doPause() {
   cancelAnimationFrame(rafHandle);
   startElapsed = getElapsed();
   playing = false; paused = true;
+  activeNodes.forEach(n => { try { n.stop(); } catch(e){} });
+  activeNodes.clear();
 
   document.getElementById('btn-play').classList.remove('on-play');
   document.getElementById('btn-pause').classList.add('on-pause');
@@ -2326,6 +2355,7 @@ function doStop() {
   hideAllPlayheads();
   const timer = document.getElementById('t-timer');
   if (timer) timer.textContent = '00:00:00';
+  window.WaveStudio?.stopped();
 }
 
 document.getElementById('btn-play').addEventListener('click', doPlay);
@@ -2336,7 +2366,7 @@ document.getElementById('bpm-inp').addEventListener('input', e => {
 });
 
 document.addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.target.closest('input,select,textarea,[contenteditable=true]')) return;
   if (e.code === 'Space') {
     e.preventDefault();
     playing ? doPause() : doPlay();
@@ -2375,7 +2405,7 @@ function setBars(newBars) {
   buildPianoRollGrid();
 
   // If playing, reset scheduler step wrap
-  if (nextScheduleStep >= total) nextScheduleStep = 0;
+  if (!window.WaveStudio && nextScheduleStep >= total) nextScheduleStep = 0;
 }
 
 document.querySelectorAll('.bar-btn').forEach(btn => {
@@ -2435,8 +2465,8 @@ function buildDrumUI() {
     const m = document.createElement('div');
     m.className = 'drum-bar-marker';
     m.textContent = `ТАКТ ${b}`;
-    // 16 steps * (36px width + 4px gap) + gaps
-    m.style.width = (16 * 40 + 16) + 'px';
+    // Match the compact 30px steps and 4px gaps in daw/studio.css.
+    m.style.width = (16 * 34 + 16) + 'px';
     header.appendChild(m);
   }
   wrap.appendChild(header);
@@ -2450,7 +2480,7 @@ function buildDrumUI() {
     const info = document.createElement('div');
     info.className = 'ch-info';
     info.innerHTML = `
-      <span class="ch-name" title="${ch.name}">${ch.name}</span>
+      <span class="ch-name"></span>
       <div class="ch-actions">
         <button class="ch-btn ch-btn-settings" title="Настройки звука (Volume, Pitch, Pan)">
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
@@ -2458,16 +2488,27 @@ function buildDrumUI() {
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
         </button>
-        ${channels.length > 1 ? `
-        <button class="ch-btn ch-btn-del" title="Удалить дорожку">
+        <button class="ch-btn ch-btn-del" title="Удалить звук из паттерна">
           <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
-        </button>` : ''}
+        </button>
       </div>
     `;
     
+    info.querySelector('.ch-name').textContent = ch.name;
+    info.querySelector('.ch-name').title = ch.name;
+    for (const [key, text, title] of [['muted', 'M', 'Отключить канал'], ['solo', 'S', 'Соло канала']]) {
+      const toggle = document.createElement('button');
+      toggle.className = 'ch-btn studio-channel-toggle';
+      toggle.textContent = text;
+      toggle.title = title;
+      toggle.setAttribute('aria-label', `${title}: ${ch.name}`);
+      toggle.setAttribute('aria-pressed', String(!!ch[key]));
+      toggle.addEventListener('click', e => { e.stopPropagation(); window.WaveStudio?.toggleChannel(ch, key); });
+      info.querySelector('.ch-actions').insertBefore(toggle, info.querySelector('.ch-btn-settings'));
+    }
     info.addEventListener('click', e => {
       if (e.target.closest('.ch-btn-del')) return;
       openChanPopup(ch.id, info.getBoundingClientRect());
@@ -2505,15 +2546,19 @@ function buildDrumUI() {
         }
       }
 
-      const btn = document.createElement('div');
+      const btn = document.createElement('button');
+      btn.type = 'button';
       btn.className = 'step' + (ch.steps[i] ? ' on' : '');
       btn.dataset.si = i;
       btn.title = `Шаг ${i + 1}`;
+      btn.setAttribute('aria-label', `${ch.name}, шаг ${i + 1}`);
+      btn.setAttribute('aria-pressed', String(ch.steps[i]));
 
       btn.addEventListener('click', () => {
         initAC();
         ch.steps[i] = !ch.steps[i];
         btn.classList.toggle('on', ch.steps[i]);
+        btn.setAttribute('aria-pressed', String(ch.steps[i]));
         if (ch.steps[i]) triggerCh(ch, AC.currentTime + 0.01);
       });
 
@@ -2684,6 +2729,9 @@ function renderPRRow(row, fullNote) {
     const el = document.createElement('div');
     el.className = 'pr-note';
     el.dataset.step = n.step;
+    el.dataset.note = n.fullNote;
+    el.style.opacity = String(.35 + .65 * (n.velocity ?? 1));
+    el.addEventListener('click', () => window.WaveStudio?.selectNote(n));
     el.style.left  = (n.step * cellWidth) + 'px';
     el.style.width = Math.max(8, n.duration * cellWidth - 3) + 'px';
 
@@ -2799,18 +2847,20 @@ function renderPRRow(row, fullNote) {
       document.addEventListener('mouseup', onDragEnd);
     });
 
-    // Delete note: Right-click (contextmenu) or single-click without drag
+    // Select with a click; right-click deletes. The legacy fallback keeps its toggle.
     el.addEventListener('contextmenu', ev => {
       ev.preventDefault();
       ev.stopPropagation();
       const idx = PR_NOTES.indexOf(n);
       if (idx > -1) PR_NOTES.splice(idx, 1);
       el.remove();
+      window.WaveStudio?.changed();
     });
 
     el.addEventListener('click', ev => {
       ev.stopPropagation();
       if (isResizing || isDraggingNote || hasMoved) return;
+      if (window.WaveStudio) return;
       const idx = PR_NOTES.indexOf(n);
       if (idx > -1) PR_NOTES.splice(idx, 1);
       el.remove();
@@ -4191,40 +4241,7 @@ loadServerSamples();
    15. SAVE / LOAD PROJECT
    ============================================================= */
 const SK = 'wmPro_v5';
-document.getElementById('btn-save').addEventListener('click', () => {
-  const data = {
-    bpm,
-    barsCount,
-    prPresetType,
-    channels: channels.map(c => ({
-      name: c.name,
-      steps: c.steps,
-      volume: c.volume,
-      pitch: c.pitch,
-      pan: c.pan,
-      cutItself: c.cutItself,
-      synthType: c.synthType,
-      sampleUrl: c.sampleUrl || null
-    })),
-    prNotes: PR_NOTES,
-    eq: {
-      drum: { l: drumEQ_L ? drumEQ_L.gain.value : 0, m: drumEQ_M ? drumEQ_M.gain.value : 0, h: drumEQ_H ? drumEQ_H.gain.value : 0 },
-      piano: { l: pianoEQ_L ? pianoEQ_L.gain.value : 0, m: pianoEQ_M ? pianoEQ_M.gain.value : 0, h: pianoEQ_H ? pianoEQ_H.gain.value : 0 },
-      master: { l: masterEQ_L ? masterEQ_L.gain.value : 0, m: masterEQ_M ? masterEQ_M.gain.value : 0, h: masterEQ_H ? masterEQ_H.gain.value : 0 }
-    }
-  };
-  localStorage.setItem(SK, JSON.stringify(data));
-  const btn = document.getElementById('btn-save');
-  const orig = btn.innerHTML;
-  btn.innerHTML = 'Сохранено!';
-  btn.style.borderColor = 'var(--purple-light)';
-  btn.style.background = 'var(--purple-dim)';
-  setTimeout(() => {
-    btn.innerHTML = orig;
-    btn.style.borderColor = '';
-    btn.style.background = '';
-  }, 1600);
-});
+document.getElementById('btn-save').addEventListener('click', () => window.WaveStudio?.save());
 
 (function loadProject() {
   const raw = localStorage.getItem(SK);
@@ -4507,8 +4524,8 @@ async function exportProjectToMP3() {
     const totalSteps = getStepsCount();
     const sSec = stepSec();
     const loopDuration = sSec * totalSteps;
-    // Export 2 full pattern loops + 0.8s tail
-    const loopsToExport = 2;
+    // Export the arrangement, or two pattern repeats, plus the release tail.
+    const loopsToExport = window.WaveStudio?.songLength() || 2;
     const totalDuration = loopDuration * loopsToExport + 0.8;
     const totalSamples = Math.ceil(sampleRate * totalDuration);
 
@@ -4570,7 +4587,7 @@ async function exportProjectToMP3() {
       for (let s = 0; s < totalSteps; s++) {
         const t = loopOffset + s * sSec;
         channels.forEach(ch => {
-          if (ch.steps[s]) {
+          if (ch.steps[s] && (!window.WaveStudio || window.WaveStudio.enabled(loop, "drums"))) {
             renderOfflineDrum(offCtx, offDrumBus, ch, t);
           }
         });
@@ -4581,7 +4598,7 @@ async function exportProjectToMP3() {
     for (let loop = 0; loop < loopsToExport; loop++) {
       const loopOffset = loop * loopDuration;
       PR_NOTES.forEach(n => {
-        if (n.step < totalSteps) {
+        if (n.step < totalSteps && (!window.WaveStudio || window.WaveStudio.enabled(loop, "melody"))) {
           const t = loopOffset + n.step * sSec;
           renderOfflinePianoNote(offCtx, offPianoBus, n.fullNote, n.duration, t, sSec);
         }
@@ -4638,7 +4655,7 @@ async function exportProjectToMP3() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `WaveMusic_Track_${bpm}BPM_${barsCount}bars.mp3`;
+    a.download = `WaveMusic_Track_${bpm}BPM_${barsCount * loopsToExport}bars.mp3`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -4663,9 +4680,10 @@ async function exportProjectToMP3() {
   }
 }
 
-document.getElementById('btn-export-mp3')?.addEventListener('click', exportProjectToMP3);
+document.getElementById('btn-export-mp3')?.addEventListener('click', () => window.WaveStudio ? window.WaveStudio.export() : exportProjectToMP3());
 </script>
 <!-- Встраиваемый AI Чат-бот поддержки (интегрирован в транспортную панель DAW) -->
+<script type="module" src="daw/studio.js"></script>
 <script defer src="widget/chat-widget.js?v=2.7" data-api="/api/chat" data-mode="daw"></script>
 </body>
 </html>
