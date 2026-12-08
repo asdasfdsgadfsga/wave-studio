@@ -4444,3 +4444,19 @@ body.page-hidden .scroll-section *::after {
     animation: chatNavPulse 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
     border-radius: 14px;
 }
+
+/* Reduce GPU blur cost on mobile and reduced-motion devices while preserving the dark glass aesthetic */
+@media (max-width: 768px), (prefers-reduced-motion: reduce) {
+    .service-card,
+    .gear-card,
+    .review-card,
+    .faq-item,
+    .booking-card,
+    .ab-player-card,
+    .stat-item,
+    .daw-promo-card {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background-color: rgba(16, 6, 30, 0.94);
+    }
+}

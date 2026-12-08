@@ -1013,6 +1013,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const gearSwiperEl = document.querySelector('.gear-swiper');
     if (!gearSwiperEl) return;
 
+    // Клонируем оригинальные слайды для плавного бесконечного 3D Coverflow без дублирования в HTML
+    const gearWrapper = gearSwiperEl.querySelector('.swiper-wrapper');
+    if (gearWrapper && gearWrapper.children.length > 0 && gearWrapper.children.length <= 10) {
+        const origGearSlides = Array.from(gearWrapper.children);
+        origGearSlides.forEach(slide => gearWrapper.appendChild(slide.cloneNode(true)));
+    }
+
     const gearSwiper = new Swiper('.gear-swiper', {
         // 3D Coverflow СЌС„С„РµРєС‚
         effect: 'coverflow',
@@ -1091,6 +1098,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const reviewsSwiperEl = document.querySelector('.reviews-swiper');
     if (!reviewsSwiperEl) return;
+
+    // Клонируем оригинальные отзывы (x3) для плавного бесконечного 3D Coverflow без копипасты в HTML
+    const reviewsWrapper = reviewsSwiperEl.querySelector('.swiper-wrapper');
+    if (reviewsWrapper && reviewsWrapper.children.length > 0 && reviewsWrapper.children.length <= 10) {
+        const origReviewSlides = Array.from(reviewsWrapper.children);
+        for (let copy = 0; copy < 2; copy++) {
+            origReviewSlides.forEach(slide => reviewsWrapper.appendChild(slide.cloneNode(true)));
+        }
+    }
 
     const reviewsSwiper = new Swiper('.reviews-swiper', {
         effect: 'coverflow',

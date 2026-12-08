@@ -10,4 +10,11 @@ Thumbs.db
 .local/
 .wrangler/
 .booking-dist/
+\!ДОКИ/
+archive/
+hono-roastlab/
+presentation_screenshots/
+design_system_*
+lighthouse_*
+scheme_*
 
