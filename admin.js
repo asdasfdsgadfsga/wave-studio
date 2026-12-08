@@ -83,16 +83,9 @@
       list.append(card);
     }
   }
-  $('#password-toggle').addEventListener('click', () => {
-    const show = $('#password').type === 'password';
-    $('#password').type = show ? 'text' : 'password';
-    $('#password-toggle').setAttribute('aria-pressed', String(show));
-    $('#password-toggle').setAttribute('aria-label', show ? 'Скрыть пароль' : 'Показать пароль');
-  });
   $('#login-form').addEventListener('submit', async event => {
     event.preventDefault(); const button = event.currentTarget.querySelector('[type="submit"]'); button.disabled = true;
-    const password = $('#password').value; $('#password').value = ''; $('#password').type = 'password';
-    $('#password-toggle').setAttribute('aria-pressed', 'false'); $('#password-toggle').setAttribute('aria-label', 'Показать пароль');
+    const password = $('#password').value; $('#password').value = '';
     try { await api('admin/login', jsonOptions('POST', { password })); message(''); await enter(); }
     catch (error) { message(error.message, true); $('#password').focus(); }
     finally { button.disabled = false; }

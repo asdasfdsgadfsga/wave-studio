@@ -1,0 +1,7 @@
+/* Tailwind CSS v4 без preflight, чтобы не ломать существующие style.css и admin.css */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@source "../index.html";
+@source "../admin.html";
+@source "../app.html";

@@ -3,12 +3,25 @@
   "version": "1.0.0",
   "private": true,
   "description": "WaveMusic website and Hono API for Cloudflare Pages and local Node.js",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
+    "dev": "vite",
     "start": "node backend/server.js",
-    "build": "node tools/sync-chat-prompts.cjs --check",
+    "build": "node tools/sync-chat-prompts.cjs --check && vite build",
     "test": "node tools/sync-chat-prompts.cjs --check && node --test tests/*.test.mjs",
     "prompts:sync": "node tools/sync-chat-prompts.cjs"
   },
-  "dependencies": { "hono": "^4.0.0" }
+  "dependencies": {
+    "@hono/zod-validator": "^0.9.1",
+    "hono": "^4.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "alpinejs": "^3.17.6",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.2"
+  }
 }

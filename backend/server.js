@@ -43,7 +43,7 @@ async function start() {
       }
       if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405); res.end(); return; }
       const parts = decodeURIComponent(url.pathname).split('/').filter(Boolean);
-      const privateRoots = ['backend', 'server', 'lib', 'migrations', 'tests', 'docs', 'tools', 'functions', 'node_modules', 'archive', '!ДОКИ'];
+      const privateRoots = ['backend', 'server', 'lib', 'src', 'migrations', 'tests', 'docs', 'tools', 'functions', 'node_modules', 'archive', '!ДОКИ'];
       if (parts.some(p => p.startsWith('.') || p.includes('\\') || p.includes(':')) || privateRoots.includes(parts[0]?.toLowerCase()) || /\.env(?:\.|$)/i.test(parts.at(-1) || '')) {
         res.writeHead(404); res.end(); return;
       }
