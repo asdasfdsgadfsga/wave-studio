@@ -3002,7 +3002,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 const mono = document.createElement('span');
                 mono.className = el === worksDockThumb ? 'works-thumb-mono' : 'works-cover-mono';
-                mono.textContent = getMonogram(track.title);
+                mono.textContent = track.monogram || getMonogram(track.title);
                 el.appendChild(mono);
             }
         }
