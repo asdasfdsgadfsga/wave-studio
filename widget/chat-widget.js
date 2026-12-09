@@ -55,6 +55,13 @@
     { icon: ICONS.tag, text: 'Стоимость услуг студии' }
   ];
 
+  const DAW_CHIPS = [
+    { icon: ICONS.wave, text: 'Как сделать плотный 808 через Soft Clip?' },
+    { icon: ICONS.sliders, text: 'Как работает эффект Halftime?' },
+    { icon: ICONS.piano, text: 'Как загрузить свои сэмплы в DAW?' },
+    { icon: ICONS.sliders, text: 'Как экспортировать трек в MP3?' }
+  ];
+
   const STREET_CHIPS = [
     { icon: ICONS.fire, text: 'Жирный 808, вась' },
     { icon: ICONS.sliders, text: 'Сведение вокала по понятиям' },
@@ -696,8 +703,8 @@
           </button>
         </div>
 
-        <div class="chat-header-mode-bar">
-          <span class="mode-bar-label">Стиль общения</span>
+        <div class="chat-header-mode-bar" id="chat-header-mode-bar" style="display:none">
+          <span class="mode-bar-label">Секретный режим</span>
           <div class="persona-switcher" id="persona-switcher" title="Сменить характер общения">
             <button type="button" class="persona-btn active" data-mode="pro" id="btn-mode-pro" aria-pressed="true">
               ${ICONS.headphones}
@@ -823,11 +830,46 @@
     const chatAvatar = shadowRoot.getElementById('chat-avatar');
     const btnModePro = shadowRoot.getElementById('btn-mode-pro');
     const btnModeStreet = shadowRoot.getElementById('btn-mode-street');
+    const modeBar = shadowRoot.getElementById('chat-header-mode-bar');
 
     let isOpen = false;
     let isWaitingResponse = false;
     let currentMode = 'pro'; // 'pro' | 'street'
+    let secretUnlocked = false;
+    let avatarClicks = 0;
+    let avatarClickTimer = null;
     const history = [];
+
+    function unlockSecretMode() {
+      if (!secretUnlocked) {
+        secretUnlocked = true;
+        if (modeBar) modeBar.style.display = '';
+      }
+    }
+
+    // Пасхалка: 5 быстрых кликов по иконке в шапке открывают скрытый режим «Вась»
+    if (chatAvatar) {
+      chatAvatar.style.cursor = 'pointer';
+      chatAvatar.addEventListener('click', () => {
+        avatarClicks += 1;
+        clearTimeout(avatarClickTimer);
+        if (avatarClicks >= 5) {
+          avatarClicks = 0;
+          unlockSecretMode();
+          setPersonaMode(currentMode === 'street' ? 'pro' : 'street');
+        } else {
+          avatarClickTimer = setTimeout(() => { avatarClicks = 0; }, 1400);
+        }
+      });
+    }
+
+    // Поддержка секретного параметра ?mode=street в URL
+    try {
+      const urlMode = new URLSearchParams(window.location.search).get('mode');
+      if (urlMode === 'street' || urlMode === 'vasya') {
+        unlockSecretMode();
+      }
+    } catch (e) {}
 
     // Переключение характера
     function setPersonaMode(newMode) {
@@ -864,7 +906,7 @@
 
         appendMessage('system-note', 'Включён режим: «Студийный саунд-продюсер Wave Studio».');
         appendMessage('assistant', 'Включен профессиональный студийный режим. Готов разобрать структуру трека, сведение, 808-й бас или работу в онлайн Web DAW.');
-        renderQuickChips(PRO_CHIPS);
+        renderQuickChips(isDawMode ? DAW_CHIPS : PRO_CHIPS);
       }
     }
 
@@ -1457,6 +1499,25 @@
       const userText = chatInput.value.trim();
       if (!userText || isWaitingResponse) return;
 
+      // Секретные команды для переключения пасхалки «Вась»
+      const lowerCmd = userText.toLowerCase();
+      if (/^(\/vasya|\/вася|позови васю|включи васю|вася выходи)$/i.test(lowerCmd)) {
+        chatInput.value = '';
+        chatInput.style.height = 'auto';
+        sendBtn.disabled = true;
+        messagesContainer.querySelectorAll('.quick-chips, .welcome').forEach(el => el.remove());
+        unlockSecretMode();
+        setPersonaMode('street');
+        return;
+      }
+      if (/^(\/pro|\/про|убери васю|выключи васю)$/i.test(lowerCmd)) {
+        chatInput.value = '';
+        chatInput.style.height = 'auto';
+        sendBtn.disabled = true;
+        setPersonaMode('pro');
+        return;
+      }
+
       chatInput.value = '';
       chatInput.style.height = 'auto';
       sendBtn.disabled = true;
@@ -1469,6 +1530,7 @@
       showTypingIndicator();
 
       try {
+        const effectiveMode = (currentMode === 'pro' && isDawMode) ? 'daw' : currentMode;
         const resp = await fetch(apiUrl, {
           method: 'POST',
           headers: {
@@ -1477,7 +1539,7 @@
           body: JSON.stringify({
             message: userText,
             history: history,
-            mode: currentMode
+            mode: effectiveMode
           })
         });
 
@@ -1514,7 +1576,7 @@
     }
 
     // Стартовые вопросы под приветствием
-    renderQuickChips(PRO_CHIPS);
+    renderQuickChips(isDawMode ? DAW_CHIPS : PRO_CHIPS);
   }
 
   if (document.readyState === 'loading') {
