@@ -587,9 +587,20 @@ function doStop() {
 document.getElementById('btn-play').addEventListener('click', doPlay);
 document.getElementById('btn-pause').addEventListener('click', doPause);
 document.getElementById('btn-stop').addEventListener('click', doStop);
-document.getElementById('bpm-inp').addEventListener('input', e => {
-  bpm = Math.min(280, Math.max(40, parseInt(e.target.value, 10) || 140));
+const bpmInpEl = document.getElementById('bpm-inp');
+bpmInpEl.addEventListener('input', e => {
+  const parsed = parseInt(e.target.value, 10);
+  if (Number.isFinite(parsed)) {
+    bpm = Math.min(280, Math.max(40, parsed));
+  }
 });
+const syncBpmInput = () => {
+  const parsed = parseInt(bpmInpEl.value, 10);
+  bpm = Math.min(280, Math.max(40, Number.isFinite(parsed) ? parsed : 140));
+  bpmInpEl.value = bpm;
+};
+bpmInpEl.addEventListener('change', syncBpmInput);
+bpmInpEl.addEventListener('blur', syncBpmInput);
 
 document.addEventListener('keydown', e => {
   const realTarget = (e.composedPath && e.composedPath()[0]) || e.target;

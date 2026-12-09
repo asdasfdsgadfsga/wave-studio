@@ -1074,6 +1074,30 @@
       isOpen: () => isOpen
     };
 
+    function navigateToSection(sectionId, isUserClick, focusBooking) {
+      const target = document.getElementById(sectionId);
+      if (target) {
+        if (window.__waveScrollToSection) {
+          window.__waveScrollToSection(target);
+        } else {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        target.classList.remove('chat-nav-highlight');
+        void target.offsetWidth;
+        target.classList.add('chat-nav-highlight');
+        if (focusBooking) {
+          setTimeout(() => {
+            const input = document.getElementById('book-name') || target.querySelector('input, select, textarea');
+            if (input) input.focus({ preventScroll: true });
+          }, 650);
+        }
+      } else if (isUserClick) {
+        // Не выкидываем пользователя из DAW автоматически — переходим только по явному клику на кнопку
+        const win = window.open('index.html#' + sectionId, '_blank', 'noopener,noreferrer');
+        if (!win) window.location.href = 'index.html#' + sectionId;
+      }
+    }
+
     const NAV_CONFIGS = {
       daw: {
         id: 'daw',
@@ -1081,16 +1105,16 @@
         icon: ICONS.piano,
         extIcon: ICONS.externalLink,
         perform: (isUserClick) => {
-          if (window.location.pathname.endsWith('app.html')) return;
+          if (isDawMode || window.location.pathname.endsWith('app.html') || window.location.pathname.endsWith('/app')) return;
           if (isUserClick) {
-            const win = window.open('app.html', '_blank');
+            const win = window.open('app.html', '_blank', 'noopener,noreferrer');
             if (!win) window.location.href = 'app.html';
             return;
           }
           // Автоматический переход: пробуем открыть в новой вкладке
           let opened = false;
           try {
-            const win = window.open('app.html', '_blank');
+            const win = window.open('app.html', '_blank', 'noopener,noreferrer');
             if (win && !win.closed && typeof win.closed !== 'undefined') {
               opened = true;
             }
@@ -1111,21 +1135,7 @@
         icon: ICONS.calendar,
         extIcon: ICONS.arrowDown,
         closeOnMobile: true,
-        perform: () => {
-          const target = document.getElementById('booking');
-          if (target) {
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            target.classList.remove('chat-nav-highlight');
-            void target.offsetWidth;
-            target.classList.add('chat-nav-highlight');
-            setTimeout(() => {
-              const input = document.getElementById('book-name') || target.querySelector('input, select, textarea');
-              if (input) input.focus({ preventScroll: true });
-            }, 650);
-          } else {
-            window.location.href = 'index.html#booking';
-          }
-        }
+        perform: (isUserClick) => navigateToSection('booking', isUserClick, true)
       },
       services: {
         id: 'services',
@@ -1133,17 +1143,7 @@
         icon: ICONS.tag,
         extIcon: ICONS.arrowDown,
         closeOnMobile: true,
-        perform: () => {
-          const target = document.getElementById('services');
-          if (target) {
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            target.classList.remove('chat-nav-highlight');
-            void target.offsetWidth;
-            target.classList.add('chat-nav-highlight');
-          } else {
-            window.location.href = 'index.html#services';
-          }
-        }
+        perform: (isUserClick) => navigateToSection('services', isUserClick, false)
       },
       gear: {
         id: 'gear',
@@ -1151,17 +1151,7 @@
         icon: ICONS.mic,
         extIcon: ICONS.arrowDown,
         closeOnMobile: true,
-        perform: () => {
-          const target = document.getElementById('gear');
-          if (target) {
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            target.classList.remove('chat-nav-highlight');
-            void target.offsetWidth;
-            target.classList.add('chat-nav-highlight');
-          } else {
-            window.location.href = 'index.html#gear';
-          }
-        }
+        perform: (isUserClick) => navigateToSection('gear', isUserClick, false)
       },
       reviews: {
         id: 'reviews',
@@ -1169,17 +1159,7 @@
         icon: ICONS.star,
         extIcon: ICONS.arrowDown,
         closeOnMobile: true,
-        perform: () => {
-          const target = document.getElementById('reviews');
-          if (target) {
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            target.classList.remove('chat-nav-highlight');
-            void target.offsetWidth;
-            target.classList.add('chat-nav-highlight');
-          } else {
-            window.location.href = 'index.html#reviews';
-          }
-        }
+        perform: (isUserClick) => navigateToSection('reviews', isUserClick, false)
       },
       gallery: {
         id: 'gallery',
@@ -1187,17 +1167,7 @@
         icon: ICONS.camera,
         extIcon: ICONS.arrowDown,
         closeOnMobile: true,
-        perform: () => {
-          const target = document.getElementById('gallery');
-          if (target) {
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            target.classList.remove('chat-nav-highlight');
-            void target.offsetWidth;
-            target.classList.add('chat-nav-highlight');
-          } else {
-            window.location.href = 'index.html#gallery';
-          }
-        }
+        perform: (isUserClick) => navigateToSection('gallery', isUserClick, false)
       },
       showcase: {
         id: 'showcase',
@@ -1205,17 +1175,7 @@
         icon: ICONS.sliders,
         extIcon: ICONS.arrowDown,
         closeOnMobile: true,
-        perform: () => {
-          const target = document.getElementById('showcase');
-          if (target) {
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            target.classList.remove('chat-nav-highlight');
-            void target.offsetWidth;
-            target.classList.add('chat-nav-highlight');
-          } else {
-            window.location.href = 'index.html#showcase';
-          }
-        }
+        perform: (isUserClick) => navigateToSection('showcase', isUserClick, false)
       },
       faq: {
         id: 'faq',
@@ -1223,17 +1183,7 @@
         icon: ICONS.note,
         extIcon: ICONS.arrowDown,
         closeOnMobile: true,
-        perform: () => {
-          const target = document.getElementById('faq');
-          if (target) {
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            target.classList.remove('chat-nav-highlight');
-            void target.offsetWidth;
-            target.classList.add('chat-nav-highlight');
-          } else {
-            window.location.href = 'index.html#faq';
-          }
-        }
+        perform: (isUserClick) => navigateToSection('faq', isUserClick, false)
       },
       about: {
         id: 'about',
@@ -1241,17 +1191,7 @@
         icon: ICONS.wave,
         extIcon: ICONS.arrowDown,
         closeOnMobile: true,
-        perform: () => {
-          const target = document.getElementById('about');
-          if (target) {
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            target.classList.remove('chat-nav-highlight');
-            void target.offsetWidth;
-            target.classList.add('chat-nav-highlight');
-          } else {
-            window.location.href = 'index.html#about';
-          }
-        }
+        perform: (isUserClick) => navigateToSection('about', isUserClick, false)
       }
     };
 
@@ -1352,13 +1292,17 @@
       parts.forEach(part => {
         if (!part) return;
         if (/^https?:\/\/[^\s]+$/.test(part)) {
+          // Отделяем завершающие знаки препинания (точку, запятую, скобку) от URL
+          const cleanUrl = part.replace(/[.,;:!?)\]]+$/, '');
+          const trailing = part.slice(cleanUrl.length);
           const a = document.createElement('a');
           a.className = 'chat-link';
-          a.href = part;
-          a.textContent = part;
+          a.href = cleanUrl;
+          a.textContent = cleanUrl;
           a.target = '_blank';
           a.rel = 'noopener noreferrer';
           container.appendChild(a);
+          if (trailing) container.appendChild(document.createTextNode(trailing));
         } else {
           container.appendChild(document.createTextNode(part));
         }
@@ -1366,6 +1310,7 @@
     }
 
     function attachNavigationAction(bubble, navTarget) {
+      if (isDawMode && navTarget === 'daw') return;
       const cfg = NAV_CONFIGS[navTarget];
       if (!cfg) return;
 

@@ -783,6 +783,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 pauseIcon.style.display = 'block';
                 discIcon.classList.add('playing');
             } catch (err) {
+                audioMaster.pause();
+                audioRaw.pause();
+                isPlaying = false;
+                playIcon.style.display = 'block';
+                pauseIcon.style.display = 'none';
+                discIcon.classList.remove('playing');
                 console.error('Audio playback error:', err);
             }
         } else {

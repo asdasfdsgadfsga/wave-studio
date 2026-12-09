@@ -70,8 +70,9 @@
         const button = editForm.querySelector('button'); button.disabled = true;
         try {
           const payload = { version: b.version, status: status.value, note: note.value };
-          if (start.value !== localTime(b.starts_at) || Number(duration.value) !== b.duration) {
-            payload.startsAt = new Date(start.value + ':00+10:00').toISOString(); payload.duration = Number(duration.value);
+          const normalizedStart = String(start.value || '').slice(0, 16);
+          if (normalizedStart !== localTime(b.starts_at) || Number(duration.value) !== b.duration) {
+            payload.startsAt = new Date(normalizedStart + ':00+10:00').toISOString(); payload.duration = Number(duration.value);
           }
           const result = await api('admin/bookings/' + b.id, jsonOptions('PATCH', payload));
           const failures = Object.entries(result.notifications).filter(([, ok]) => !ok).map(([name]) => name);
