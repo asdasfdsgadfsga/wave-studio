@@ -100,32 +100,32 @@
       bottom: 24px;
       left: 24px;
       z-index: 1000000;
-      min-height: 46px;
-      padding: 0 18px;
+      min-height: 54px;
+      padding: 0 20px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      border: 1px solid rgba(255, 255, 255, .18);
-      border-radius: 10px;
-      background: rgba(12, 6, 20, .82);
-      color: #f3effa;
-      box-shadow: 0 6px 22px rgba(0, 0, 0, .45);
+      gap: 11px;
+      border: 1px solid rgba(199, 125, 255, .32);
+      border-radius: 30px;
+      background: rgba(22, 12, 34, .94);
+      color: #eee3ff;
+      box-shadow: 0 6px 24px #0005, inset 0 1px 0 #ffffff08;
       transition: background .2s, border-color .2s, box-shadow .2s, transform .2s, opacity .2s, visibility .2s;
-      min-width: 164px;
+      min-width: 180px;
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
     }
     .chat-launcher-btn:hover {
-      background: rgba(255, 255, 255, .09);
-      border-color: rgba(255, 255, 255, .45);
-      box-shadow: 0 8px 26px rgba(0, 0, 0, .52);
-      transform: translateY(-1px);
+      background: #2a183e;
+      border-color: #bd96ee;
+      box-shadow: 0 6px 24px #0005, 0 0 22px #ac72ed26;
+      transform: translateY(-2px);
     }
-    .chat-launcher-btn:active { transform: translateY(0) scale(0.98); }
+    .chat-launcher-btn:active { transform: translateY(0); }
     .chat-launcher-btn.is-open {
-      background: rgba(255, 255, 255, .12);
-      border-color: rgba(255, 255, 255, .42);
+      background: rgba(36, 18, 56, .96);
+      border-color: rgba(199, 125, 255, .5);
     }
     .launcher-collapse { display: none; width: 22px; height: 22px; }
     .chat-launcher-btn.is-open .launcher-wave,
