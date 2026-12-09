@@ -91,16 +91,6 @@ body {
     overflow: hidden; 
 }
 
-/* Defer layout/paint of offscreen non-Swiper sections */
-#faq,
-#booking,
-#daw,
-#footer {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 100vh;
-}
-
-
 /* --- HEADER (Removed) --- */
 
 /* --- 3D OPTION WHEEL (SIDE NAVIGATION) --- */

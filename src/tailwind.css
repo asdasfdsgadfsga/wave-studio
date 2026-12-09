@@ -1,6 +1,6 @@
-/* Tailwind CSS v4 без preflight, чтобы не ломать существующие style.css и admin.css */
-@import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/utilities.css" layer(utilities);
+/* Tailwind CSS v4 с префиксом tw: и без preflight, чтобы не конфликтовать с style.css и admin.css */
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tw);
 
 @source "../index.html";
 @source "../admin.html";
