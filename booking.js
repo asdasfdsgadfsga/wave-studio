@@ -8,7 +8,11 @@
   const success = document.getElementById('booking-success');
   const dateText = value => new Intl.DateTimeFormat('ru-RU', { timeZone: 'Asia/Vladivostok', dateStyle: 'long', timeStyle: 'short' }).format(new Date(value));
   const studioDay = value => new Date(value + 10 * 3600000).toISOString().slice(0, 10);
-  let ready = false, sending = false, controller, requestId = crypto.randomUUID(), fingerprint = '';
+  let ready = false, sending = false, controller, requestId = crypto.randomUUID(), fingerprint = '', lastQuery = '', serverToday = '';
+  const addDays = (isoDay, n) => {
+    const t = Date.parse(`${isoDay}T00:00:00Z`);
+    return Number.isFinite(t) ? new Date(t + n * 86400000).toISOString().slice(0, 10) : isoDay;
+  };
   async function api(path, options = {}) {
     const response = await fetch('/api/booking/' + path, { credentials: 'same-origin', cache: 'no-store', ...options });
     let data;
@@ -21,21 +25,49 @@
     status.classList.toggle('is-error', error);
   }
   function syncSubmit() { submit.disabled = !ready || sending || !time.value; }
-  async function loadSlots() {
+  async function loadSlots(options = {}) {
+    const { force = false, autoAdvanceTomorrow = false } = options;
+    if (!ready) { time.replaceChildren(new Option('Выберите дату', '')); time.disabled = true; syncSubmit(); return; }
+    if (!day.value) {
+      lastQuery = '';
+      time.replaceChildren(new Option('Выберите дату', ''));
+      time.disabled = true;
+      syncSubmit();
+      return;
+    }
+    if (!day.validity.valid) {
+      lastQuery = '';
+      time.replaceChildren(new Option('Дата вне диапазона', ''));
+      time.disabled = true;
+      message(`Выберите дату с ${day.min} по ${day.max} (по времени Хабаровска).`, true);
+      syncSubmit();
+      return;
+    }
+    const queryKey = `${day.value}|${duration.value}`;
+    if (!force && queryKey === lastQuery && !time.disabled) return;
+    lastQuery = queryKey;
     controller?.abort();
     controller = new AbortController();
     time.replaceChildren(new Option('Загружаем время…', ''));
     time.disabled = true; syncSubmit();
-    if (!ready || !day.value || !day.validity.valid) { time.replaceChildren(new Option('Выберите дату', '')); return; }
     message('Проверяем свободное время…');
     try {
       const data = await api(`slots?day=${encodeURIComponent(day.value)}&duration=${duration.value}`, { signal: controller.signal });
+      if (autoAdvanceTomorrow && !data.slots.length && serverToday && day.value === serverToday) {
+        const tomorrow = addDays(serverToday, 1);
+        if (!day.max || tomorrow <= day.max) {
+          day.value = tomorrow;
+          lastQuery = '';
+          return loadSlots({ force: true, autoAdvanceTomorrow: false });
+        }
+      }
       time.replaceChildren(new Option(data.slots.length ? 'Выберите время' : 'Нет свободного времени', ''));
       for (const slot of data.slots) time.add(new Option(slot.label, slot.startsAt));
       time.disabled = !data.slots.length;
-      message(data.slots.length ? 'Время Хабаровска · запись минимум за 2 часа. Резерв на 24 часа до подтверждения.' : 'Выберите другую дату или меньшую длительность.');
+      message(data.slots.length ? 'Время Хабаровска · запись минимум за 2 часа. Резерв на 24 часа до подтверждения.' : 'На эту дату свободных окон нет — выберите другой день или меньшую длительность.');
     } catch (error) {
       if (error.name === 'AbortError') return;
+      lastQuery = '';
       time.replaceChildren(new Option('Не удалось загрузить время', ''));
       message(error.message, true);
     }
@@ -43,8 +75,9 @@
   }
   day.min = studioDay(Date.now());
   day.max = studioDay(Date.now() + 89 * 86400000);
-  day.addEventListener('change', loadSlots);
-  duration.addEventListener('change', loadSlots);
+  day.addEventListener('change', () => loadSlots());
+  day.addEventListener('input', () => { if (/^\d{4}-\d{2}-\d{2}$/.test(day.value)) loadSlots(); });
+  duration.addEventListener('change', () => loadSlots());
   time.addEventListener('change', syncSubmit);
   form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -68,12 +101,14 @@
       document.getElementById('booking-success-text').focus();
       form.reset(); requestId = crypto.randomUUID(); fingerprint = '';
     } catch (error) {
-      if (error.status === 409) { await loadSlots(); requestId = crypto.randomUUID(); fingerprint = ''; }
+      if (error.status === 409) { await loadSlots({ force: true }); requestId = crypto.randomUUID(); fingerprint = ''; }
       message(error.message, true);
     } finally { sending = false; submit.textContent = 'Отправить заявку'; syncSubmit(); }
   });
   document.getElementById('booking-again').addEventListener('click', () => {
-    success.style.display = 'none'; form.style.display = 'flex'; loadSlots(); field('name').focus();
+    success.style.display = 'none'; form.style.display = 'flex';
+    if (!day.value && serverToday) day.value = serverToday;
+    loadSlots({ force: true, autoAdvanceTomorrow: true }); field('name').focus();
   });
   api('config').then(config => {
     for (const service of config.services) {
@@ -81,10 +116,16 @@
       if (price) price.textContent = 'Цена: ' + service.price;
       if (option) option.textContent = `${service.name} (${service.price})`;
     }
+    if (config.today) { serverToday = config.today; day.min = config.today; }
+    if (config.maxDay) day.max = config.maxDay;
     ready = config.ready;
     document.getElementById('booking-contact').hidden = ready;
-    message(ready ? 'Выберите дату и длительность сессии. Всё время указано по Хабаровску.' : 'Онлайн-запись ещё настраивается. Для записи свяжитесь со студией по контактам рядом.');
-    if (ready && day.value) loadSlots();
+    if (ready) {
+      if (!day.value || !day.validity.valid) day.value = serverToday || day.min;
+      loadSlots({ force: true, autoAdvanceTomorrow: true });
+    } else {
+      message('Онлайн-запись ещё настраивается. Для записи свяжитесь со студией по контактам рядом.');
+    }
     syncSubmit();
   }).catch(error => message(error.message, true));
 })();
