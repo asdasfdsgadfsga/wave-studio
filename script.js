@@ -1257,11 +1257,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ==========================================
-    // РџР»РµРµСЂ РґР»СЏ РєР°СЂС‚РѕС‡РєРё M1klussshevskiy - РўРўР“
+    // Плеер для карточек отзывов (M1klussshevskiy, Yaroslave и др.)
     // ==========================================
     const m1kAudio = document.getElementById('m1k-global-audio');
     const toastEl = document.getElementById('m1k-toast');
     let toastTimeout = null;
+    let currentReviewAudioSrc = m1kAudio ? (m1kAudio.getAttribute('src') || 'audio/m1klussshevskiy_ttg.mp3') : 'audio/m1klussshevskiy_ttg.mp3';
 
     function showM1kToast(msg) {
         if (!toastEl) return;
@@ -1276,27 +1277,23 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 3800);
     }
 
-    function updateM1kPlayState(isPlaying) {
-        const btns = document.querySelectorAll('.m1k-play-btn');
+    function updateReviewAudioState(isPlaying) {
+        const btns = document.querySelectorAll('.review-audio-btn, .m1k-play-btn');
         btns.forEach(btn => {
+            const src = btn.dataset.audioSrc || 'audio/m1klussshevskiy_ttg.mp3';
+            const title = btn.dataset.audioTitle || 'M1klussshevskiy - ТТГ';
+            const active = isPlaying && src === currentReviewAudioSrc;
             const playIcon = btn.querySelector('.m1k-play-icon');
             const pauseIcon = btn.querySelector('.m1k-pause-icon');
-            if (isPlaying) {
-                btn.classList.add('is-playing');
-                btn.setAttribute('title', 'Пауза: M1klussshevskiy - ТТГ');
-                if (playIcon) playIcon.style.display = 'none';
-                if (pauseIcon) pauseIcon.style.display = 'block';
-            } else {
-                btn.classList.remove('is-playing');
-                btn.setAttribute('title', 'Слушать: M1klussshevskiy - ТТГ');
-                if (playIcon) playIcon.style.display = 'block';
-                if (pauseIcon) pauseIcon.style.display = 'none';
-            }
+            btn.classList.toggle('is-playing', active);
+            btn.setAttribute('title', `${active ? 'Пауза' : 'Слушать'}: ${title}`);
+            if (playIcon) playIcon.style.display = active ? 'none' : 'block';
+            if (pauseIcon) pauseIcon.style.display = active ? 'block' : 'none';
         });
     }
 
     document.addEventListener('click', (e) => {
-        const btn = e.target.closest('.m1k-play-btn');
+        const btn = e.target.closest('.review-audio-btn, .m1k-play-btn');
         if (!btn) return;
         e.preventDefault();
         e.stopPropagation();
@@ -1306,7 +1303,16 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        if (m1kAudio.paused) {
+        const targetSrc = btn.dataset.audioSrc || 'audio/m1klussshevskiy_ttg.mp3';
+        const isSameTrack = currentReviewAudioSrc === targetSrc;
+
+        if (!isSameTrack) {
+            m1kAudio.pause();
+            currentReviewAudioSrc = targetSrc;
+            m1kAudio.setAttribute('src', targetSrc);
+        }
+
+        if (m1kAudio.paused || !isSameTrack) {
             // Ставим на паузу A/B-стенд и плеер портфолио, чтобы треки не накладывались
             if (window.__wavePauseShowcase) window.__wavePauseShowcase();
             if (window.__wavePauseWorks) window.__wavePauseWorks();
@@ -1314,26 +1320,26 @@ document.addEventListener('DOMContentLoaded', () => {
             if (playPromise !== undefined) {
                 playPromise
                     .then(() => {
-                        updateM1kPlayState(true);
+                        updateReviewAudioState(true);
                     })
                     .catch(err => {
                         console.warn('Playback error or file missing:', err);
-                        updateM1kPlayState(false);
-                        showM1kToast('Добавьте аудиофайл в audio/m1klussshevskiy_ttg.mp3');
+                        updateReviewAudioState(false);
+                        showM1kToast('Не удалось воспроизвести трек: ' + targetSrc);
                     });
             }
         } else {
             m1kAudio.pause();
-            updateM1kPlayState(false);
+            updateReviewAudioState(false);
         }
     });
 
     if (m1kAudio) {
-        m1kAudio.addEventListener('play', () => updateM1kPlayState(true));
-        m1kAudio.addEventListener('pause', () => updateM1kPlayState(false));
-        m1kAudio.addEventListener('ended', () => updateM1kPlayState(false));
+        m1kAudio.addEventListener('play', () => updateReviewAudioState(true));
+        m1kAudio.addEventListener('pause', () => updateReviewAudioState(false));
+        m1kAudio.addEventListener('ended', () => updateReviewAudioState(false));
         m1kAudio.addEventListener('error', () => {
-            updateM1kPlayState(false);
+            updateReviewAudioState(false);
         });
     }
 });
@@ -2908,10 +2914,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (worksListEl && worksAudio && worksPlayBtn) {
         const FALLBACK_WORKS = [
+            { id: 'yaroslave-happy', title: 'happy (prod. by illbeinside)', artist: 'Yaroslave', category: 'mix', categoryLabel: 'Релиз / Сведение', bpm: '192 kbps', duration: 78.6, note: 'Релиз артиста из отзывов • продакшн illbeinside, запись, сведение и студийный мастеринг WaveMusic', tags: ['Релиз из отзывов', 'prod. by illbeinside'], src: 'audio/works/yaroslave%20-%20happy%20(prod%20by%20illbeinside).mp3', peaks: [63,51,37,36,33,38,53,47,44,47,47,52,89,95,90,91,91,89,92,93,91,91,90,56,89,91,92,91,81,73,88,92,93,91,88,91,79,66,66,73,66,58,73,66,73,73,67,62,90,91,92,93,86,91,94,90,92,93,88,51,30,17,16,16] },
             { id: 'moonlight', title: 'moonlight', artist: 'WaveMusic', category: 'beat', categoryLabel: 'Бит / Продакшн', bpm: '320 kbps', duration: 49.6, note: 'Авторский инструментал • глубокий бас, атмосферные синты и чистый студийный мастер', tags: ['FL Studio', 'Studio Master'], src: 'audio/works/moonlight.mp3', peaks: [69,69,72,56,77,65,70,51,41,35,36,34,35,34,33,61,67,77,64,72,74,72,61,73,71,75,59,75,72,72,60,92,86,94,87,90,91,92,87,95,86,93,89,93,90,90,71,74,78,64,76,78,76,61,77,75,78,62,82,72,77,58,39,26] },
             { id: 'opiumax', title: 'opiumax', artist: 'WaveMusic', category: 'trap', categoryLabel: 'Трэп / Opium', bpm: '320 kbps', duration: 69.5, note: 'Агрессивный опиум-трэп • перегруженный 808, плотный панч ударных и широкий стерео-мастер', tags: ['Opium / Trap', 'Studio Master'], src: 'audio/works/opiumax.mp3', peaks: [17,17,19,20,42,82,77,75,76,77,79,75,74,75,76,78,75,74,75,77,79,76,75,75,69,53,48,51,62,59,50,49,49,49,53,48,48,48,43,95,67,73,82,80,81,68,73,82,80,81,67,75,82,80,79,68,76,81,80,49,45,37,29,19] },
             { id: 'backspace-master', title: 'backspace (Final Master)', artist: 'IllBEINSIDE(WPM)', category: 'mix', categoryLabel: 'Сведение и мастеринг', bpm: '120 BPM', duration: 38.6, note: 'Аналоговый сатуратор • пробивной панч, прозрачный верх и 3D стерео-база 100%', tags: ['Trap / Synthwave', '24-bit Master'], src: 'audio/demo_mastered.mp3', peaks: [57,59,64,63,66,60,68,62,59,65,65,62,66,67,68,64,65,69,66,68,90,91,72,88,91,89,89,87,87,95,89,90,91,92,88,84,82,90,89,85,66,65,65,62,63,62,84,88,87,77,88,90,90,52,32,24,20,18,17,17,17,16,16,16] },
-            { id: 'm1k-ttg', title: 'ТТГ (prod. WaveMusic)', artist: 'M1klussshevskiy', category: 'trap', categoryLabel: 'Трэп / Рэп', bpm: '140 BPM', duration: 170.0, note: 'Студийная запись вокала, тюнинг, сведение с битом и финальный мастеринг под площадки', tags: ['Запись вокала', 'Сведение'], src: 'audio/m1klussshevskiy_ttg.mp3', peaks: [69,69,71,54,86,45,83,44,93,82,82,61,72,88,81,81,85,86,86,88,70,72,51,85,55,95,83,83,61,71,68,80,79,90,85,85,86,73,83,59,71,75,68,75,83,84,90,81,83,83,67,83,84,85,75,72,36,86,38,74,44,86,34,52] }
+            { id: 'm1k-ttg', title: 'ТТГ (prod. WaveMusic)', artist: 'M1klussshevskiy', category: 'mix', categoryLabel: 'Релиз / Трэп', bpm: '140 BPM', duration: 170.0, note: 'Релиз артиста из отзывов • запись вокала, тюнинг, сведение с битом и финальный мастеринг', tags: ['Запись вокала', 'Сведение'], src: 'audio/m1klussshevskiy_ttg.mp3', peaks: [69,69,71,54,86,45,83,44,93,82,82,61,72,88,81,81,85,86,86,88,70,72,51,85,55,95,83,83,61,71,68,80,79,90,85,85,86,73,83,59,71,75,68,75,83,84,90,81,83,83,67,83,84,85,75,72,36,86,38,74,44,86,34,52] }
         ];
 
         const NUM_BARS = 64;

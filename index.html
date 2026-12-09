@@ -10,7 +10,7 @@
     <!-- Предзагрузка локальных шрифтов для мгновенной отрисовки без внешних запросов -->
     <link rel="preload" href="fonts/montserrat/v31/cyrillic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/montserrat/v31/latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=3.3">
+    <link rel="stylesheet" href="style.css?v=3.4">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
 
 </head>
@@ -313,11 +313,11 @@
                                         <div class="ab-disc-inner"></div>
                                     </div>
                                     <div class="works-track-heading">
-                                        <div class="ab-track-title" id="works-now-title">moonlight</div>
-                                        <div class="ab-track-meta" id="works-now-meta">WaveMusic &bull; Бит / Продакшн &bull; 320 kbps</div>
+                                        <div class="ab-track-title" id="works-now-title">happy (prod. by illbeinside)</div>
+                                        <div class="ab-track-meta" id="works-now-meta">Yaroslave &bull; Релиз / Сведение &bull; 192 kbps</div>
                                     </div>
                                 </div>
-                                <div class="works-counter-pill" id="works-counter" aria-label="Номер трека">01 / 04</div>
+                                <div class="works-counter-pill" id="works-counter" aria-label="Номер трека">01 / 10</div>
                             </div>
 
                             <!-- Живой визуализатор реальной формы волны с предпросмотром времени -->
@@ -355,7 +355,7 @@
                                     </div>
 
                                     <div class="ab-time-display">
-                                        <span id="works-cur-time">0:00</span> / <span id="works-dur-time">0:49</span>
+                                        <span id="works-cur-time">0:00</span> / <span id="works-dur-time">1:18</span>
                                     </div>
                                 </div>
 
@@ -378,10 +378,10 @@
                                     <div class="spec-label">ЧТО СДЕЛАНО В СТУДИИ</div>
                                     <div class="ab-state-indicator works-state-pill" id="works-state-badge">
                                         <span class="pulse-ring"></span>
-                                        <span id="works-state-text">БИТ / ПРОДАКШН</span>
+                                        <span id="works-state-text">РЕЛИЗ / СВЕДЕНИЕ</span>
                                     </div>
                                 </div>
-                                <div class="spec-status" id="works-track-note">Авторский инструментал &bull; глубокий бас, атмосферные синты и чистый студийный мастер</div>
+                                <div class="spec-status" id="works-track-note">Релиз артиста из отзывов &bull; продакшн illbeinside, запись, сведение и студийный мастеринг WaveMusic</div>
                             </div>
                         </div>
 
@@ -718,7 +718,7 @@
                                             <span class="release-label">РЕЛИЗ СТУДИИ</span>
                                             <span class="release-title">M1klussshevskiy - ТТГ prod. WaveMusic</span>
                                         </div>
-                                        <button type="button" class="release-listen-btn m1k-play-btn" title="Слушать трек: M1klussshevskiy - ТТГ prod. WaveMusic" aria-label="Слушать трек">
+                                        <button type="button" class="release-listen-btn m1k-play-btn review-audio-btn" data-audio-src="audio/m1klussshevskiy_ttg.mp3" data-audio-title="M1klussshevskiy - ТТГ prod. WaveMusic" title="Слушать трек: M1klussshevskiy - ТТГ prod. WaveMusic" aria-label="Слушать трек">
                                             <svg class="m1k-play-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
                                             <svg class="m1k-pause-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="display: none;"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
                                         </button>
@@ -826,12 +826,15 @@
                                     <blockquote class="review-text">
                                         «Ну что я могу сказать... Аппаратура — мое почтение, качает не хуже, чем батины колонки "Радиотехника S-90" в 89-м году. Сначала напрягло, что на стенах поролон, а не ковры, но звук выдали шикарный. Звукарь колдовал над пультом так, будто на заводе трехлетний план за смену перевыполняет. Никаких тебе шумов, как из дедовского радиоприемника, всё кристально чисто. Однозначно рекомендую, ГОСТ пройден!»
                                     </blockquote>
-                                    <div class="review-release-box">
+                                    <div class="review-release-card review-release-audio">
                                         <div class="release-info">
                                             <span class="release-label">РЕЛИЗ СТУДИИ</span>
-                                            <span class="release-title">Опиум в хрущевке" &bull; Разорвал TikTok</span>
+                                            <span class="release-title">Yaroslave - happy (prod. by illbeinside) &bull; Разорвал TikTok</span>
                                         </div>
-                                        
+                                        <button type="button" class="release-listen-btn review-audio-btn" data-audio-src="audio/works/yaroslave%20-%20happy%20(prod%20by%20illbeinside).mp3" data-audio-title="Yaroslave - happy (prod. by illbeinside)" title="Слушать трек: Yaroslave - happy (prod. by illbeinside)" aria-label="Слушать трек Yaroslave - happy">
+                                            <svg class="m1k-play-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                                            <svg class="m1k-pause-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="display: none;"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -1235,7 +1238,7 @@
     </div>
 
     <script defer src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-    <script src="script.js?v=3.1" defer></script>
+    <script src="script.js?v=3.2" defer></script>
     <script src="booking.js?v=2.0" defer></script>
 
     <!-- Встраиваемый AI Чат-бот поддержки (кнопка в левом нижнем углу) -->

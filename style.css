@@ -2834,6 +2834,18 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), 0 0 12px rgba(157, 78, 221, 0.25);
 }
 
+.release-listen-btn.review-audio-btn {
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.release-listen-btn.review-audio-btn.is-playing {
+    background: rgba(157, 78, 221, 0.35);
+    border-color: #c77dff;
+    color: #ffffff;
+    box-shadow: 0 0 18px rgba(199, 125, 255, 0.55);
+}
+
 /* Р РµР№С‚РёРЅРі РѕС‚Р·С‹РІР° (Р·РІРµР·РґС‹) */
 .review-rating {
     color: #ffb703;
