@@ -10,7 +10,7 @@
     <!-- Предзагрузка локальных шрифтов для мгновенной отрисовки без внешних запросов -->
     <link rel="preload" href="fonts/montserrat/v31/cyrillic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/montserrat/v31/latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=3.4">
+    <link rel="stylesheet" href="style.css?v=3.5">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
 
 </head>
@@ -48,7 +48,7 @@
                 <span class="ow-dot"></span>
             </a>
             <a href="#works" class="ow-item" data-index="4">
-                <span class="ow-label">Примеры работ</span>
+                <span class="ow-label">Портфолио</span>
                 <span class="ow-dot"></span>
             </a>
             <a href="#gear" class="ow-item" data-index="5">
@@ -292,134 +292,97 @@
             </div>
         </section>
 
-<section id="works" class="scroll-section showcase-section works-section">
-            <div class="showcase-bg-glow"></div>
-            <div class="showcase-container works-container animate-on-scroll">
-                <div class="showcase-header works-header">
-                    <span class="showcase-badge">STUDIO PORTFOLIO</span>
-                    <h2 class="showcase-title">ПРИМЕРЫ РАБОТ</h2>
-                    <p class="showcase-subtitle">Послушайте сведённые треки, биты и студийные релизы, записанные в WaveMusic.</p>
+<section id="works" class="scroll-section works-section">
+            <div class="works-bg-ambient" aria-hidden="true"></div>
+            <div class="works-shell animate-on-scroll">
+
+                <!-- Асимметричная шапка каталога (не похожа на центрированный #showcase) -->
+                <div class="works-topbar">
+                    <div class="works-heading-block">
+                        <div class="works-eyebrow">
+                            <span class="works-eyebrow-dot"></span>
+                            <span>STUDIO CATALOG</span>
+                            <span class="works-eyebrow-sep">&bull;</span>
+                            <span id="works-total-badge">10 РЕЛИЗОВ</span>
+                        </div>
+                        <h2 class="works-title">ПРИМЕРЫ РАБОТ</h2>
+                    </div>
+
+                    <div class="works-toolbar">
+                        <div class="works-tabs" id="works-filters" role="tablist" aria-label="Фильтр по категориям работ">
+                            <button type="button" class="works-tab active" data-filter="all" role="tab" aria-selected="true">Все</button>
+                            <button type="button" class="works-tab" data-filter="trap" role="tab" aria-selected="false">Трэп</button>
+                            <button type="button" class="works-tab" data-filter="dnb" role="tab" aria-selected="false">DnB / Саунд</button>
+                            <button type="button" class="works-tab" data-filter="mix" role="tab" aria-selected="false">Релизы</button>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Умная студийная консоль портфолио в единой стилистике #showcase -->
-                <div class="ab-player-card is-mastered works-console" id="works-player-card">
-                    <div class="works-console-grid">
+                <!-- Витрина карточек релизов с обложками, жанрами, описаниями и встроенной мини-волной -->
+                <div class="works-catalog-grid" id="works-list" aria-live="polite">
+                    <div class="works-empty">Загружаем каталог…</div>
+                </div>
 
-                        <!-- Левая зона: активный трек, реальная волна, транспорт и студийный разбор -->
-                        <div class="works-deck-pane">
-                            <div class="works-deck-top">
-                                <div class="ab-track-info works-track-info">
-                                    <div class="ab-disc-icon" id="works-disc-icon">
-                                        <div class="ab-disc-inner"></div>
-                                    </div>
-                                    <div class="works-track-heading">
-                                        <div class="ab-track-title" id="works-now-title">happy (prod. by illbeinside)</div>
-                                        <div class="ab-track-meta" id="works-now-meta">Yaroslave &bull; Электро-хаус / Мем-рейв &bull; 192 kbps</div>
-                                    </div>
-                                </div>
-                                <div class="works-counter-pill" id="works-counter" aria-label="Номер трека">01 / 10</div>
-                            </div>
-
-                            <!-- Живой визуализатор реальной формы волны с предпросмотром времени -->
-                            <div class="ab-waveform-container works-waveform-container" id="works-waveform-wrap" role="slider" tabindex="0"
-                                aria-label="Позиция воспроизведения" aria-valuemin="0" aria-valuemax="50"
-                                aria-valuenow="0" aria-valuetext="0:00 из 0:49">
-                                <canvas id="works-wave-canvas"></canvas>
-                                <div class="works-wave-cursor" id="works-wave-cursor" aria-hidden="true"></div>
-                                <div class="works-wave-tooltip" id="works-wave-tooltip" aria-hidden="true">0:00</div>
-                                <div class="ab-progress-bar-wrap" id="works-scrub-bar">
-                                    <div class="ab-progress-fill" id="works-progress-fill"></div>
-                                    <div class="ab-progress-handle" id="works-progress-handle"></div>
-                                </div>
-                            </div>
-
-                            <!-- Транспорт и громкость -->
-                            <div class="ab-player-bottom works-controls-row">
-                                <div class="ab-controls-left">
-                                    <div class="works-transport-group">
-                                        <button type="button" class="ab-play-btn works-step-btn" id="works-prev-btn" aria-label="Предыдущий трек" title="Предыдущий трек">
-                                            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
-                                        </button>
-                                        <button type="button" class="ab-play-btn" id="works-play-btn" aria-label="Воспроизвести / Пауза">
-                                            <svg id="works-play-icon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                                                <polygon points="5,3 19,12 5,21"></polygon>
-                                            </svg>
-                                            <svg id="works-pause-icon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" style="display:none;">
-                                                <rect x="5" y="4" width="4" height="16"></rect>
-                                                <rect x="15" y="4" width="4" height="16"></rect>
-                                            </svg>
-                                        </button>
-                                        <button type="button" class="ab-play-btn works-step-btn" id="works-next-btn" aria-label="Следующий трек" title="Следующий трек">
-                                            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-                                        </button>
-                                    </div>
-
-                                    <div class="ab-time-display">
-                                        <span id="works-cur-time">0:00</span> / <span id="works-dur-time">1:18</span>
-                                    </div>
-                                </div>
-
-                                <div class="ab-volume-wrap">
-                                    <button type="button" class="works-mute-btn" id="works-mute-btn" aria-label="Выключить / включить звук" title="Звук">
-                                        <svg id="works-vol-icon-on" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                                            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
-                                        </svg>
-                                        <svg id="works-vol-icon-off" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" style="display:none;">
-                                            <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/>
-                                        </svg>
-                                    </button>
-                                    <input type="range" id="works-vol-slider" min="0" max="1" step="0.01" value="0.85" class="ab-volume-range" aria-label="Громкость плеера портфолио" aria-valuetext="85%">
-                                </div>
-                            </div>
-
-                            <!-- Студийный блок описания выбранного трека (визуальный акцент #showcase) -->
-                            <div class="ab-spec-card master-spec active works-detail-card">
-                                <div class="works-detail-head">
-                                    <div class="spec-label">ЧТО СДЕЛАНО В СТУДИИ</div>
-                                    <div class="ab-state-indicator works-state-pill" id="works-state-badge">
-                                        <span class="pulse-ring"></span>
-                                        <span id="works-state-text">ЭЛЕКТРО-ХАУС / МЕМ-РЕЙВ</span>
-                                    </div>
-                                </div>
-                                <div class="spec-status" id="works-track-note">Релиз из отзывов &bull; прямая клубная бочка, жирный бас, вокальные чопы и легендарные реплики Ярослава</div>
-                            </div>
+                <!-- Тонкий плавающий транспорт-док снизу (как в стриминге / DAW) -->
+                <div class="works-dock" id="works-dock">
+                    <div class="works-dock-track">
+                        <div class="works-dock-thumb" id="works-dock-thumb" data-accent="violet">
+                            <span class="works-thumb-mono" id="works-dock-mono">YH</span>
                         </div>
-
-                        <!-- Правая зона: фильтры по категориям и плейлист релизов -->
-                        <div class="works-queue-pane">
-                            <div class="ab-mode-switch works-mode-switch" id="works-filters" role="tablist" aria-label="Фильтр по категориям работ">
-                                <button type="button" class="ab-mode-btn works-filter-btn active" data-filter="all" role="tab" aria-selected="true">
-                                    <span class="ab-dot"></span>
-                                    <span>Все</span>
-                                </button>
-                                <button type="button" class="ab-mode-btn works-filter-btn" data-filter="trap" role="tab" aria-selected="false">
-                                    <span class="ab-dot"></span>
-                                    <span>Трэп</span>
-                                </button>
-                                <button type="button" class="ab-mode-btn works-filter-btn" data-filter="dnb" role="tab" aria-selected="false">
-                                    <span class="ab-dot"></span>
-                                    <span>DnB / Саунд</span>
-                                </button>
-                                <button type="button" class="ab-mode-btn works-filter-btn" data-filter="mix" role="tab" aria-selected="false">
-                                    <span class="ab-dot"></span>
-                                    <span>Релизы</span>
-                                </button>
-                            </div>
-
-                            <div class="works-queue-list" id="works-list" aria-live="polite">
-                                <div class="works-empty">Загружаем треки…</div>
-                            </div>
+                        <div class="works-dock-meta">
+                            <div class="works-dock-title" id="works-now-title">happy (prod. by illbeinside)</div>
+                            <div class="works-dock-sub" id="works-now-meta">Yaroslave &bull; Электро-хаус / Мем-рейв</div>
                         </div>
                     </div>
 
-                    <p class="works-status" id="works-status" role="status" aria-live="polite"></p>
-                    <audio id="works-audio" preload="none"></audio>
+                    <div class="works-dock-center">
+                        <div class="works-dock-btns">
+                            <button type="button" class="works-dock-btn" id="works-prev-btn" aria-label="Предыдущий трек" title="Предыдущий трек">
+                                <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+                            </button>
+                            <button type="button" class="works-dock-play" id="works-play-btn" aria-label="Воспроизвести / Пауза">
+                                <svg id="works-play-icon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>
+                                <svg id="works-pause-icon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" style="display:none;"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                            </button>
+                            <button type="button" class="works-dock-btn" id="works-next-btn" aria-label="Следующий трек" title="Следующий трек">
+                                <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                            </button>
+                        </div>
+
+                        <div class="works-dock-scrub-wrap">
+                            <span class="works-dock-time" id="works-cur-time">0:00</span>
+                            <div class="works-dock-scrubber" id="works-waveform-wrap" role="slider" tabindex="0"
+                                aria-label="Позиция воспроизведения" aria-valuemin="0" aria-valuemax="79"
+                                aria-valuenow="0" aria-valuetext="0:00 из 1:18">
+                                <div class="works-dock-rail">
+                                    <div class="works-dock-hover" id="works-dock-hover"></div>
+                                    <div class="works-dock-fill" id="works-progress-fill"></div>
+                                    <div class="works-dock-thumb-dot" id="works-progress-handle"></div>
+                                </div>
+                                <div class="works-dock-tooltip" id="works-wave-tooltip" aria-hidden="true">0:00</div>
+                            </div>
+                            <span class="works-dock-time" id="works-dur-time">1:18</span>
+                        </div>
+                    </div>
+
+                    <div class="works-dock-right">
+                        <div class="works-dock-vol">
+                            <button type="button" class="works-mute-btn" id="works-mute-btn" aria-label="Выключить / включить звук" title="Звук">
+                                <svg id="works-vol-icon-on" viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
+                                    <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                                </svg>
+                                <svg id="works-vol-icon-off" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" style="display:none;">
+                                    <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/>
+                                </svg>
+                            </button>
+                            <input type="range" id="works-vol-slider" min="0" max="1" step="0.01" value="0.85" class="ab-volume-range" aria-label="Громкость плеера портфолио" aria-valuetext="85%">
+                        </div>
+                        <a href="#booking" class="btn btn-primary works-book-btn">Записаться</a>
+                    </div>
                 </div>
 
-                <div class="showcase-cta">
-                    <span>Хотите такой же плотный звук или бит под ваш проект?</span>
-                    <a href="#booking" class="btn btn-primary" style="margin-left: 20px;">Записаться в студию</a>
-                </div>
+                <p class="works-status" id="works-status" role="status" aria-live="polite"></p>
+                <audio id="works-audio" preload="none"></audio>
             </div>
         </section>
 
@@ -1238,7 +1201,7 @@
     </div>
 
     <script defer src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-    <script src="script.js?v=3.3" defer></script>
+    <script src="script.js?v=3.4" defer></script>
     <script src="booking.js?v=2.0" defer></script>
 
     <!-- Встраиваемый AI Чат-бот поддержки (кнопка в левом нижнем углу) -->
