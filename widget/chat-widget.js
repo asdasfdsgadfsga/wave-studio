@@ -1564,6 +1564,9 @@
 
         history.push({ role: 'user', content: userText });
         history.push({ role: 'assistant', content: cleanReply });
+        if (history.length > 12) {
+          history.splice(0, history.length - 12);
+        }
 
         appendMessage('assistant', cleanReply, navTarget);
 

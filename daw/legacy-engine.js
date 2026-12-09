@@ -592,7 +592,9 @@ document.getElementById('bpm-inp').addEventListener('input', e => {
 });
 
 document.addEventListener('keydown', e => {
-  if (e.target.closest('input,select,textarea,[contenteditable=true]')) return;
+  const realTarget = (e.composedPath && e.composedPath()[0]) || e.target;
+  if (e.target && e.target.id === 'wave-ai-chat-root') return;
+  if (realTarget && realTarget.closest && realTarget.closest('input,select,textarea,[contenteditable=true]')) return;
   if (e.code === 'Space') {
     e.preventDefault();
     playing ? doPause() : doPlay();

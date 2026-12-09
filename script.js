@@ -353,11 +353,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const infoData = {
         socials: {
             title: 'Наши соцсети',
-            body: 'Подписывайтесь на нас, чтобы не пропустить обновления и новые сэмплы:<br><div class="social-links"><a href="#" target="_blank">ВКонтакте</a><a href="https://t.me/wavemusic_support" target="_blank">Telegram</a><a href="#" target="_blank">YouTube</a></div>'
+            body: 'Подписывайтесь на нас, чтобы не пропустить обновления и новые сэмплы:<br><div class="social-links"><a href="https://t.me/wavemusic_support" target="_blank" rel="noopener noreferrer">Telegram</a><span style="opacity:0.6; font-size:0.88rem;">ВКонтакте и YouTube — скоро</span></div>'
         },
         support: {
             title: 'Поддержка 24/7',
-            body: 'Если у вас возникли проблемы или вопросы по бронированию, мы всегда на связи.<br><br>Телефон: +7 (999) 228-52-67<br>Email: booking@waveprodmusic.com<br>Telegram: <a href="https://t.me/wavemusic_support" target="_blank" style="color:#c77dff; text-decoration:none; font-weight:600;">@wavemusic_support</a>'
+            body: 'Если у вас возникли проблемы или вопросы по бронированию, мы всегда на связи.<br><br>Телефон: +7 (999) 228-52-67<br>Email: booking@waveprodmusic.com<br>Telegram: <a href="https://t.me/wavemusic_support" target="_blank" rel="noopener noreferrer" style="color:#c77dff; text-decoration:none; font-weight:600;">@wavemusic_support</a>'
         }
     };
 
@@ -402,6 +402,12 @@ document.addEventListener('DOMContentLoaded', () => {
         overlay.addEventListener('click', (e) => {
             if (e.target === overlay) closeModals();
         });
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && document.querySelector('.modal-overlay.active')) {
+            closeModals();
+        }
     });
 
     // РџРµСЂРµРєР»СЋС‡РµРЅРёРµ РІРєР»Р°РґРѕРє Р’С…РѕРґ/Р РµРіРёСЃС‚СЂР°С†РёСЏ
@@ -759,6 +765,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!isPlaying) {
             try {
+                // Ставим на паузу плеер отзывов, чтобы треки не играли одновременно
+                const m1kOther = document.getElementById('m1k-global-audio');
+                if (m1kOther && !m1kOther.paused) m1kOther.pause();
+
                 if (activeAudio.ended) seekTo(0);
                 if (!pendingSeeks.size && !activeAudio.seeking && !inactiveAudio.seeking) {
                     inactiveAudio.currentTime = activeAudio.currentTime;
@@ -776,14 +786,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 console.error('Audio playback error:', err);
             }
         } else {
-            audioMaster.pause();
-            audioRaw.pause();
-            isPlaying = false;
-            playIcon.style.display = 'block';
-            pauseIcon.style.display = 'none';
-            discIcon.classList.remove('playing');
+            pauseShowcase();
         }
     }
+
+    function pauseShowcase() {
+        if (!isPlaying && audioMaster.paused && audioRaw.paused) return;
+        audioMaster.pause();
+        audioRaw.pause();
+        isPlaying = false;
+        playIcon.style.display = 'block';
+        pauseIcon.style.display = 'none';
+        discIcon.classList.remove('playing');
+    }
+    window.__wavePauseShowcase = pauseShowcase;
 
     playBtn.addEventListener('click', togglePlay);
 
@@ -1284,6 +1300,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (m1kAudio.paused) {
+            // Ставим на паузу A/B-стенд, чтобы два плеера не накладывались
+            if (window.__wavePauseShowcase) window.__wavePauseShowcase();
             const playPromise = m1kAudio.play();
             if (playPromise !== undefined) {
                 playPromise
