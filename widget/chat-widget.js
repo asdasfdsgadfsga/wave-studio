@@ -110,16 +110,16 @@
       border-radius: 10px;
       background: rgba(12, 6, 20, .82);
       color: #f3effa;
-      box-shadow: 0 6px 22px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .08);
-      transition: background .22s, border-color .22s, box-shadow .22s, transform .22s, opacity .2s, visibility .2s;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, .45);
+      transition: background .2s, border-color .2s, box-shadow .2s, transform .2s, opacity .2s, visibility .2s;
       min-width: 164px;
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
     }
     .chat-launcher-btn:hover {
       background: rgba(255, 255, 255, .08);
-      border-color: rgba(255, 255, 255, .42);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, .52), inset 0 1px 0 rgba(255, 255, 255, .16);
+      border-color: rgba(255, 255, 255, .45);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, .52);
       transform: translateY(-1px);
     }
     .chat-launcher-btn:active { transform: translateY(0) scale(0.985); }

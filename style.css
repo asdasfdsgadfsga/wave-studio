@@ -373,70 +373,34 @@ body {
 }
 
 /* --- UNIFIED ARCHITECTURAL STUDIO BUTTONS --- */
-.btn {
+.btn, .btn-primary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
-    padding: 13px 32px;
-    background: rgba(12, 6, 20, 0.62);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 13px 34px;
+    background: rgba(12, 6, 20, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 10px;
-    color: #f3effa !important;
+    color: rgba(255, 255, 255, 0.92) !important;
     font-family: inherit;
     font-size: 0.88rem;
     font-weight: 500;
     text-decoration: none;
     letter-spacing: 1.2px;
     text-transform: uppercase;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
     position: relative;
     cursor: pointer;
     box-sizing: border-box;
 }
 
-.btn:hover {
+.btn:hover, .btn-primary:hover {
     background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.42);
+    border-color: rgba(255, 255, 255, 0.45);
     color: #ffffff !important;
-    transform: translateY(-1px);
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-    text-shadow: none;
-}
-
-.btn-primary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    padding: 14px 36px;
-    background: linear-gradient(180deg, rgba(157, 78, 221, 0.24) 0%, rgba(20, 10, 34, 0.86) 100%);
-    border: 1px solid rgba(199, 125, 255, 0.46);
-    border-radius: 10px;
-    color: #ffffff !important;
-    font-family: inherit;
-    font-size: 0.9rem;
-    font-weight: 600;
-    text-decoration: none;
-    letter-spacing: 1.3px;
-    text-transform: uppercase;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
-    position: relative;
-    cursor: pointer;
-    box-sizing: border-box;
-}
-
-.btn-primary:hover {
-    background: linear-gradient(180deg, rgba(176, 98, 240, 0.34) 0%, rgba(30, 14, 50, 0.92) 100%);
-    border-color: rgba(224, 176, 255, 0.72);
-    color: #ffffff !important;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.28);
     transform: translateY(-1px);
     text-shadow: none;
 }
@@ -1542,21 +1506,19 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     letter-spacing: 1.1px;
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
     position: relative;
     z-index: 100;
 }
 
 .hero-daw-link .daw-arrow {
     display: inline-block;
-    transition: transform 0.22s ease;
+    transition: transform 0.2s ease;
 }
 
 .hero-daw-link:hover {
     background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.42);
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.45);
     transform: translateY(-1px);
     color: #ffffff !important;
 }
