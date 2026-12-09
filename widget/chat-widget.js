@@ -211,9 +211,16 @@
       place-items:center;
       flex-shrink:0;
       border-radius: 50%;
+      overflow: hidden;
       background: rgba(157, 78, 221, .08);
       border: 1px solid var(--wave-border);
       color: var(--wave-accent)
+    }
+    .chat-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
     .chat-avatar svg {
       width:23px;
@@ -685,7 +692,7 @@
         <div class="chat-header-top">
           <div class="chat-header-info">
             <div class="chat-avatar" id="chat-avatar">
-              ${ICONS.wave}
+              <img src="images/site/v1/ai-avatar-pro.webp" alt="Wave AI Producer" width="44" height="44" decoding="async">
             </div>
             <div class="chat-header-text">
               <span class="chat-name" id="chat-name">WAVE AI PRODUCER</span>
@@ -882,7 +889,7 @@
       if (currentMode === 'street') {
         btnModeStreet.classList.add('active');
         btnModePro.classList.remove('active');
-        if (chatAvatar) chatAvatar.innerHTML = ICONS.cap;
+        if (chatAvatar) chatAvatar.innerHTML = '<img src="images/site/v1/ai-avatar-vasya.webp" alt="Вася по понятиям" width="44" height="44" decoding="async">';
         chatName.textContent = 'ВАСЯ ПО ПОНЯТИЯМ';
         if (chatStatusText) {
           chatStatusText.textContent = 'Пацан с посёлка онлайн';
@@ -896,7 +903,7 @@
       } else {
         btnModePro.classList.add('active');
         btnModeStreet.classList.remove('active');
-        if (chatAvatar) chatAvatar.innerHTML = ICONS.wave;
+        if (chatAvatar) chatAvatar.innerHTML = '<img src="images/site/v1/ai-avatar-pro.webp" alt="Wave AI Producer" width="44" height="44" decoding="async">';
         chatName.textContent = 'WAVE AI PRODUCER';
         if (chatStatusText) {
           chatStatusText.textContent = 'Саунд-продюсер онлайн';
