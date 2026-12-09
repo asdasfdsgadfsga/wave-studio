@@ -1657,16 +1657,14 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
 .footer-bg-gif {
     position: absolute;
     top: 0; left: 0; right: 0; bottom: 0;
-    
-
-    background: url('LM4p.gif') center/cover no-repeat;
-    
-    
     opacity: 0.06; 
     filter: contrast(120%) brightness(80%) grayscale(20%); 
-    
     z-index: 0;
     pointer-events: none; 
+}
+
+.footer-bg-gif.is-loaded {
+    background: url('LM4p.gif') center/cover no-repeat;
 }
 
 .footer-content {

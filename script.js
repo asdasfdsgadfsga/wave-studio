@@ -56,19 +56,33 @@ function initWordReveal() {
     });
 }
 
-// Р­С„С„РµРєС‚ СЃРІРµС‚РѕРІРѕРіРѕ Р»СѓС‡Р° Р·Р° РєСѓСЂСЃРѕСЂРѕРј (Spotlight Card)
+// Эффект светового луча за курсором (Spotlight Card) с кэшем rect и rAF-троттлингом
 function initSpotlightCards() {
     const cards = document.querySelectorAll('.card-spotlight, .service-card');
     cards.forEach(card => {
-        card.addEventListener('mousemove', (e) => {
-            const rect = card.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-
-            card.style.setProperty('--mouse-x', `${x}px`);
-            card.style.setProperty('--mouse-y', `${y}px`);
+        let rect = null;
+        let rafPending = false;
+        let lastX = 0;
+        let lastY = 0;
+        card.addEventListener('mouseenter', () => {
+            rect = card.getBoundingClientRect();
             card.style.setProperty('--spotlight-color', 'rgba(199, 125, 255, 0.22)');
-        });
+        }, { passive: true });
+        card.addEventListener('mouseleave', () => {
+            rect = null;
+        }, { passive: true });
+        card.addEventListener('mousemove', (e) => {
+            if (!rect) rect = card.getBoundingClientRect();
+            lastX = e.clientX - rect.left;
+            lastY = e.clientY - rect.top;
+            if (rafPending) return;
+            rafPending = true;
+            requestAnimationFrame(() => {
+                rafPending = false;
+                card.style.setProperty('--mouse-x', `${lastX}px`);
+                card.style.setProperty('--mouse-y', `${lastY}px`);
+            });
+        }, { passive: true });
     });
 }
 
@@ -255,7 +269,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                     const sec = document.querySelector(href);
                     if (sec) {
-                        sec.scrollIntoView({ behavior: 'smooth' });
+                        if (window.__waveScrollToSection) window.__waveScrollToSection(sec);
+                        else sec.scrollIntoView({ behavior: 'smooth' });
                     }
                 }
             });
@@ -281,7 +296,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                     const sec = document.querySelector(href);
                     if (sec) {
-                        sec.scrollIntoView({ behavior: 'smooth' });
+                        if (window.__waveScrollToSection) window.__waveScrollToSection(sec);
+                        else sec.scrollIntoView({ behavior: 'smooth' });
                     }
                 }
             }, 100);
@@ -578,12 +594,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const targetElement = document.querySelector(targetId);
             if (targetElement) {
-                // РўР°Рє РєР°Рє scroll-snap РІРёСЃРёС‚ РЅР° main, РєСЂСѓС‚РёРј main
-                const main = document.querySelector('.scroll-container');
-                main.scrollTo({
-                    top: targetElement.offsetTop,
-                    behavior: 'smooth'
-                });
+                if (window.__waveScrollToSection) {
+                    window.__waveScrollToSection(targetElement);
+                } else {
+                    const main = document.querySelector('.scroll-container');
+                    main.scrollTo({
+                        top: targetElement.offsetTop,
+                        behavior: 'smooth'
+                    });
+                }
             }
             
             closeMobileMenu();
@@ -1094,15 +1113,27 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Р”РѕРїРѕР»РЅРёС‚РµР»СЊРЅР°СЏ РїР»Р°РІРЅР°СЏ РѕСЃС‚Р°РЅРѕРІРєР° Р°РІС‚РѕРїСЂРѕРєСЂСѓС‚РєРё РїСЂРё РЅР°РІРµРґРµРЅРёРё РЅР° РєР°СЂС‚РѕС‡РєРё
+    // Остановка автопрокрутки при наведении и вне видимости секции #gear
     const sliderWrap = document.querySelector('.gear-slider-container');
+    const gearSection = document.getElementById('gear');
+    let gearHovering = false;
+    let gearVisible = false;
+    const syncGearAutoplay = () => {
+        if (!gearSwiper.autoplay) return;
+        if (gearVisible && !gearHovering && !document.hidden) gearSwiper.autoplay.start();
+        else gearSwiper.autoplay.stop();
+    };
     if (sliderWrap) {
-        sliderWrap.addEventListener('mouseenter', () => {
-            gearSwiper.autoplay.stop();
-        });
-        sliderWrap.addEventListener('mouseleave', () => {
-            gearSwiper.autoplay.start();
-        });
+        sliderWrap.addEventListener('mouseenter', () => { gearHovering = true; syncGearAutoplay(); });
+        sliderWrap.addEventListener('mouseleave', () => { gearHovering = false; syncGearAutoplay(); });
+    }
+    if (gearSection && 'IntersectionObserver' in window) {
+        gearSwiper.autoplay?.stop();
+        new IntersectionObserver(entries => {
+            gearVisible = entries[0].isIntersecting;
+            syncGearAutoplay();
+        }, { threshold: 0.1 }).observe(gearSection);
+        document.addEventListener('visibilitychange', syncGearAutoplay);
     }
 });
 
@@ -1179,11 +1210,27 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // РћСЃС‚Р°РЅРѕРІРєР° Р°РІС‚РѕРїСЂРѕРєСЂСѓС‚РєРё РїСЂРё РЅР°РІРµРґРµРЅРёРё
+    // Остановка автопрокрутки при наведении и вне видимости секции #reviews
     const reviewsContainer = document.querySelector('.reviews-slider-container');
+    const reviewsSection = document.getElementById('reviews');
+    let reviewsHovering = false;
+    let reviewsVisible = false;
+    const syncReviewsAutoplay = () => {
+        if (!reviewsSwiper.autoplay) return;
+        if (reviewsVisible && !reviewsHovering && !document.hidden) reviewsSwiper.autoplay.start();
+        else reviewsSwiper.autoplay.stop();
+    };
     if (reviewsContainer) {
-        reviewsContainer.addEventListener('mouseenter', () => reviewsSwiper.autoplay.stop());
-        reviewsContainer.addEventListener('mouseleave', () => reviewsSwiper.autoplay.start());
+        reviewsContainer.addEventListener('mouseenter', () => { reviewsHovering = true; syncReviewsAutoplay(); });
+        reviewsContainer.addEventListener('mouseleave', () => { reviewsHovering = false; syncReviewsAutoplay(); });
+    }
+    if (reviewsSection && 'IntersectionObserver' in window) {
+        reviewsSwiper.autoplay?.stop();
+        new IntersectionObserver(entries => {
+            reviewsVisible = entries[0].isIntersecting;
+            syncReviewsAutoplay();
+        }, { threshold: 0.1 }).observe(reviewsSection);
+        document.addEventListener('visibilitychange', syncReviewsAutoplay);
     }
 
     // ==========================================
@@ -2773,5 +2820,32 @@ document.addEventListener('DOMContentLoaded', () => {
             wheelCooldownUntil = now + 620;
             smoothScrollToSection(nextIdx);
         }, { passive: false });
+
+        // Единая функция плавного перехода для OptionWheel и якорных ссылок
+        window.__waveScrollToSection = (targetEl) => {
+            const idx = scrollSections.indexOf(targetEl);
+            if (idx !== -1 && window.innerWidth > 900) {
+                smoothScrollToSection(idx);
+            } else if (targetEl) {
+                scrollContainer.scrollTo({ top: targetEl.offsetTop, behavior: 'smooth' });
+            }
+        };
+    }
+
+    // Ленивая загрузка фонового GIF футера (LM4p.gif, 360 КБ) при приближении к #footer
+    const footerBg = document.querySelector('.footer-bg-gif');
+    const footerSec = document.getElementById('footer');
+    if (footerBg && footerSec) {
+        if ('IntersectionObserver' in window) {
+            const footerObs = new IntersectionObserver(entries => {
+                if (entries[0].isIntersecting) {
+                    footerBg.classList.add('is-loaded');
+                    footerObs.disconnect();
+                }
+            }, { rootMargin: '400px' });
+            footerObs.observe(footerSec);
+        } else {
+            footerBg.classList.add('is-loaded');
+        }
     }
 });

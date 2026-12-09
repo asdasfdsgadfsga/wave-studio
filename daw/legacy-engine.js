@@ -1419,39 +1419,24 @@ async function loadServerSamples() {
   try {
     let folders = null;
 
-    // Шаг 1: Пробуем динамический API локального сервера Node.js (/api/samples)
-    try {
-      const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
-      if (!isLocal) throw new Error('Use static sample manifest');
-      const resp = await fetch('/api/samples', { cache: 'no-store' });
-      if (resp.ok) {
-        folders = await resp.json();
-      }
-    } catch(e) {
-      // Игнорируем ошибку сети для перехода к статическому манифесту
-    }
-
-    // Шаг 2: Если API недоступен (статический хостинг Cloudflare, GitHub Pages, Vercel и т.д.),
-    // загружаем статический манифест samples.json
-    if (!folders || !Array.isArray(folders) || folders.length === 0) {
-      const manifestCandidates = [
-        'samples.json',
-        './samples.json',
-        'samples/samples.json',
-        './samples/samples.json'
-      ];
-      for (const manifestPath of manifestCandidates) {
-        try {
-          const sResp = await fetch(manifestPath, { cache: 'no-cache' });
-          if (sResp.ok) {
-            const data = await sResp.json();
-            if (Array.isArray(data) && data.length > 0) {
-              folders = data;
-              break;
-            }
+    // Загружаем статический манифест samples.json напрямую (без лишнего 404-запроса к /api/samples)
+    const manifestCandidates = [
+      'samples.json',
+      './samples.json',
+      'samples/samples.json',
+      './samples/samples.json'
+    ];
+    for (const manifestPath of manifestCandidates) {
+      try {
+        const sResp = await fetch(manifestPath, { cache: 'no-cache' });
+        if (sResp.ok) {
+          const data = await sResp.json();
+          if (Array.isArray(data) && data.length > 0) {
+            folders = data;
+            break;
           }
-        } catch(err) {}
-      }
+        }
+      } catch(err) {}
     }
 
     kitList.innerHTML = '';
@@ -2280,16 +2265,28 @@ function initVisualEQStudio() {
   const meterLevelsL = [0, 0, 0, 0];
   const meterLevelsR = [0, 0, 0, 0];
   const fftBuf = new Uint8Array(256);
+  let meterDomCache = null;
+  let cachedSpecGrad = null;
+  let cachedSpecGradH = 0;
 
   function renderLoop() {
     eqAnimId = requestAnimationFrame(renderLoop);
-    if (!eqCanvas || !eqCtx) return;
+    // Не тратим CPU/GPU на FFT и перерисовку канваса, пока микшер скрыт или вкладка неактивна
+    if (document.hidden || !eqCanvas || !eqCtx || eqCanvas.offsetParent === null) return;
 
     const W = eqCanvas.width;
     const H = eqCanvas.height;
     const cssW = eqCanvas.clientWidth || 300;
     const cssH = eqCanvas.clientHeight || 120;
     const dpr = window.devicePixelRatio || 1;
+
+    if (!meterDomCache || !meterDomCache[0]?.l?.isConnected) {
+      meterDomCache = [0, 1, 2, 3].map(idx => ({
+        l: document.getElementById(`mb-${idx}-l`),
+        r: document.getElementById(`mb-${idx}-r`),
+        old: document.getElementById(`mb-${idx}`)
+      }));
+    }
 
     // 1. Update Dual Stereo VU Meters for all channels (Real Stereo Audio Data)
     const readPeak = (analyser) => {
@@ -2318,13 +2315,10 @@ function initVisualEQStudio() {
       meterLevelsL[idx] = Math.max(pL, (meterLevelsL[idx] || 0) * 0.88);
       meterLevelsR[idx] = Math.max(pR, (meterLevelsR[idx] || 0) * 0.88);
 
-      const elL = document.getElementById(`mb-${idx}-l`);
-      const elR = document.getElementById(`mb-${idx}-r`);
-      if (elL) elL.style.height = Math.round(meterLevelsL[idx] * 100) + '%';
-      if (elR) elR.style.height = Math.round(meterLevelsR[idx] * 100) + '%';
-
-      const elOld = document.getElementById(`mb-${idx}`);
-      if (elOld) elOld.style.height = Math.round(Math.max(meterLevelsL[idx], meterLevelsR[idx]) * 100) + '%';
+      const refs = meterDomCache[idx];
+      if (refs.l) refs.l.style.height = Math.round(meterLevelsL[idx] * 100) + '%';
+      if (refs.r) refs.r.style.height = Math.round(meterLevelsR[idx] * 100) + '%';
+      if (refs.old) refs.old.style.height = Math.round(Math.max(meterLevelsL[idx], meterLevelsR[idx]) * 100) + '%';
     });
 
     // 2. Clear Canvas
@@ -2352,6 +2346,15 @@ function initVisualEQStudio() {
       const barCount = 48;
       const barW = (cssW / barCount) - 1.5;
 
+      if (!cachedSpecGrad || cachedSpecGradH !== cssH) {
+        cachedSpecGradH = cssH;
+        cachedSpecGrad = eqCtx.createLinearGradient(0, cssH * 0.25, 0, cssH);
+        cachedSpecGrad.addColorStop(0, 'rgba(199, 125, 255, 0.85)');
+        cachedSpecGrad.addColorStop(0.5, 'rgba(157, 78, 221, 0.55)');
+        cachedSpecGrad.addColorStop(1, 'rgba(72, 202, 228, 0.18)');
+      }
+      eqCtx.fillStyle = cachedSpecGrad;
+
       for (let b = 0; b < barCount; b++) {
         const binIndex = Math.min(binCount - 1, Math.floor(Math.pow(b / barCount, 2.2) * (binCount * 0.85)));
         const val = fftBuf[binIndex] / 255;
@@ -2359,13 +2362,6 @@ function initVisualEQStudio() {
           const barH = val * (cssH * 0.75);
           const bx = b * (barW + 1.5);
           const by = cssH - barH;
-
-          const grad = eqCtx.createLinearGradient(0, by, 0, cssH);
-          grad.addColorStop(0, 'rgba(199, 125, 255, 0.85)');
-          grad.addColorStop(0.5, 'rgba(157, 78, 221, 0.55)');
-          grad.addColorStop(1, 'rgba(72, 202, 228, 0.18)');
-
-          eqCtx.fillStyle = grad;
           eqCtx.fillRect(bx, by, barW, barH);
         }
       }
