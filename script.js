@@ -153,6 +153,18 @@ document.addEventListener('DOMContentLoaded', () => {
             } catch (e) {}
         }
 
+        const focusIndicator = wheelNav.querySelector('.ow-focus-indicator');
+        function updateFocusIndicatorWidth(index) {
+            if (!focusIndicator) return;
+            const activeItem = wheelItems[index];
+            if (!activeItem) return;
+            const contentWidth = activeItem.offsetWidth;
+            if (contentWidth > 0) {
+                const pillWidth = Math.max(76, Math.ceil(contentWidth + 24));
+                focusIndicator.style.width = `${pillWidth}px`;
+            }
+        }
+
         function runFrame(now) {
             if (!lastTime) lastTime = now;
             const dt = Math.min((now - lastTime) / 1000, 0.05);
@@ -170,6 +182,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const nearest = Math.round(cur);
             if (nearest !== selectedIndex) {
                 selectedIndex = nearest;
+                updateFocusIndicatorWidth(selectedIndex);
                 playTick();
             }
 
@@ -223,6 +236,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Render initial frame immediately
         runFrame(performance.now());
+        updateFocusIndicatorWidth(selectedIndex);
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => updateFocusIndicatorWidth(selectedIndex));
+        }
 
         // Click on wheel item -> scroll page to section
         wheelItems.forEach((item, idx) => {
