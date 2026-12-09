@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { app } from '../lib/api/app.mjs';
+import { onRequest as pagesMiddleware } from '../functions/_middleware.js';
 
 const url = 'https://studio.example';
 function chat(body, env = {}, headers = {}) {
@@ -58,4 +59,19 @@ test('chat CORS and method handling do not loosen booking origin restrictions', 
   assert.equal(booking.status, 200);
   assert.equal((await booking.json()).ready, false);
   assert.equal(booking.headers.get('Access-Control-Allow-Origin'), null);
+});
+test('Pages middleware blocks private backend sources, prompts and configs while allowing public routes', async () => {
+  const blocked = ['/server/system_prompt.txt', '/lib/chat/prompts.mjs', '/lib/booking/api.mjs', '/migrations/0001_bookings.sql', '/package.json', '/.dev.vars', '/tests/api.test.mjs', '/backend/server.js'];
+  for (const path of blocked) {
+    let passed = false;
+    const res = await pagesMiddleware({ request: new Request(url + path), next: async () => { passed = true; return new Response('ok'); } });
+    assert.equal(passed, false, `${path} must be blocked`);
+    assert.equal(res.status, 404, `${path} should return 404`);
+  }
+  for (const path of ['/', '/index.html', '/admin.html', '/app.html', '/api/health', '/images/site/v1/logo-header.webp']) {
+    let passed = false;
+    const res = await pagesMiddleware({ request: new Request(url + path), next: async () => { passed = true; return new Response('ok'); } });
+    assert.equal(passed, true, `${path} must be allowed`);
+    assert.equal(res.status, 200);
+  }
 });

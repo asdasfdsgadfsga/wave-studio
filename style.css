@@ -4415,6 +4415,37 @@ body.page-hidden .scroll-section *::after {
     border-radius: 14px;
 }
 
+/* Mobile narrow-screen gallery layout fix: prevent header, sphere, and chat button overlaps */
+@media (max-width: 520px) {
+    .gallery-header {
+        padding-top: 52px;
+    }
+    .face-desc-box {
+        display: none !important;
+    }
+    .face-title-box {
+        top: auto !important;
+        bottom: 132px !important;
+        left: 50% !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+        max-width: calc(100vw - 32px) !important;
+        width: auto !important;
+        text-align: center !important;
+        word-break: normal !important;
+        overflow-wrap: normal !important;
+    }
+    .face-title-box.active {
+        transform: translateX(-50%) !important;
+    }
+    .face-title-box.inactive {
+        transform: translateX(-50%) translateY(10px) !important;
+    }
+    .gallery-cta {
+        padding-bottom: 72px;
+    }
+}
+
 /* Reduce GPU blur cost on mobile and reduced-motion devices while preserving the dark glass aesthetic */
 @media (max-width: 768px), (prefers-reduced-motion: reduce) {
     .service-card,

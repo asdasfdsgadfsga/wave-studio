@@ -43,8 +43,10 @@ async function start() {
       }
       if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405); res.end(); return; }
       const parts = decodeURIComponent(url.pathname).split('/').filter(Boolean);
-      const privateRoots = ['backend', 'server', 'lib', 'src', 'migrations', 'tests', 'docs', 'tools', 'functions', 'node_modules', 'archive', '!ДОКИ'];
-      if (parts.some(p => p.startsWith('.') || p.includes('\\') || p.includes(':')) || privateRoots.includes(parts[0]?.toLowerCase()) || /\.env(?:\.|$)/i.test(parts.at(-1) || '')) {
+      const privateRoots = ['backend', 'server', 'lib', 'src', 'migrations', 'tests', 'docs', 'tools', 'functions', 'node_modules', 'archive', 'coursework', 'hono-roastlab', '!доки'];
+      const privateFiles = ['package.json', 'package-lock.json', 'vite.config.mjs', 'booking.env.example', 'ai_guide.md', 'readme.md', 'generate-samples.js'];
+      const firstPart = parts[0]?.toLowerCase() || '';
+      if (parts.some(p => p.startsWith('.') || p.includes('\\') || p.includes(':')) || privateRoots.includes(firstPart) || (parts.length === 1 && privateFiles.includes(firstPart)) || /\.env(?:\.|$)/i.test(parts.at(-1) || '')) {
         res.writeHead(404); res.end(); return;
       }
       const file = path.resolve(root, ...parts, ...(url.pathname.endsWith('/') ? ['index.html'] : []));

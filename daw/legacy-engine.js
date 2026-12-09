@@ -1479,9 +1479,12 @@ async function loadServerSamples() {
       header.innerHTML = `
         <span class="kit-chevron"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
         <span class="kit-f-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg></span>
-        <span class="kit-folder-name" title="${fd.folder}">${fd.folder}</span>
+        <span class="kit-folder-name"></span>
         <span class="kit-folder-badge ${count > 0 ? 'has-items' : ''}">${count}</span>
       `;
+      const folderNameEl = header.querySelector('.kit-folder-name');
+      folderNameEl.textContent = fd.folder;
+      folderNameEl.title = fd.folder;
 
       // Body
       const body = document.createElement('div');
@@ -1495,9 +1498,12 @@ async function loadServerSamples() {
           const cleanName = f.name.replace(/\.[^.]+$/, '');
           item.innerHTML = `
             <span class="kit-file-icon"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg></span>
-            <span class="kit-file-name" title="${f.name}">${cleanName}</span>
+            <span class="kit-file-name"></span>
             <span class="kit-file-play" title="Прослушать"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></span>
           `;
+          const fileNameEl = item.querySelector('.kit-file-name');
+          fileNameEl.textContent = cleanName;
+          fileNameEl.title = f.name;
 
           // Preview
           item.addEventListener('click', () => {
@@ -1647,7 +1653,8 @@ function renderUserList() {
     const el = document.createElement('div');
     el.className = 's-item';
     el.draggable = true;
-    el.innerHTML = `<span class="s-name">${s.name}</span> <span class="s-del" title="Удалить"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>`;
+    el.innerHTML = `<span class="s-name"></span> <span class="s-del" title="Удалить"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>`;
+    el.querySelector('.s-name').textContent = s.name;
     
     el.addEventListener('dragstart', e => {
       e.dataTransfer.setData('uid', s.uid);
