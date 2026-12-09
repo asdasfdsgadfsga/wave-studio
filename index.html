@@ -10,7 +10,7 @@
     <!-- Предзагрузка локальных шрифтов для мгновенной отрисовки без внешних запросов -->
     <link rel="preload" href="fonts/montserrat/v31/cyrillic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/montserrat/v31/latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=3.0">
+    <link rel="stylesheet" href="style.css?v=3.1">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
 
 </head>
@@ -47,31 +47,35 @@
                 <span class="ow-label">До / После</span>
                 <span class="ow-dot"></span>
             </a>
-            <a href="#gear" class="ow-item" data-index="4">
+            <a href="#works" class="ow-item" data-index="4">
+                <span class="ow-label">Примеры работ</span>
+                <span class="ow-dot"></span>
+            </a>
+            <a href="#gear" class="ow-item" data-index="5">
                 <span class="ow-label">Сетап</span>
                 <span class="ow-dot"></span>
             </a>
-            <a href="#reviews" class="ow-item" data-index="5">
+            <a href="#reviews" class="ow-item" data-index="6">
                 <span class="ow-label">Релизы</span>
                 <span class="ow-dot"></span>
             </a>
-            <a href="#gallery" class="ow-item" data-index="6">
+            <a href="#gallery" class="ow-item" data-index="7">
                 <span class="ow-label">Галерея</span>
                 <span class="ow-dot"></span>
             </a>
-            <a href="#faq" class="ow-item" data-index="7">
+            <a href="#faq" class="ow-item" data-index="8">
                 <span class="ow-label">FAQ</span>
                 <span class="ow-dot"></span>
             </a>
-            <a href="#booking" class="ow-item" data-index="8">
+            <a href="#booking" class="ow-item" data-index="9">
                 <span class="ow-label">Запись</span>
                 <span class="ow-dot"></span>
             </a>
-            <a href="#daw" class="ow-item" data-index="9">
+            <a href="#daw" class="ow-item" data-index="10">
                 <span class="ow-label">Wave DAW</span>
                 <span class="ow-dot"></span>
             </a>
-            <a href="#footer" class="ow-item" data-index="10">
+            <a href="#footer" class="ow-item" data-index="11">
                 <span class="ow-label">Контакты</span>
                 <span class="ow-dot"></span>
             </a>
@@ -285,6 +289,65 @@
                     <a href="#booking" class="btn btn-primary" style="margin-left: 20px;">Заказать сведение</a>
                 </div>
 
+            </div>
+        </section>
+
+<section id="works" class="scroll-section works-section">
+            <div class="works-bg-glow"></div>
+            <div class="container works-container animate-on-scroll">
+                <div class="works-header">
+                    <span class="works-badge">STUDIO PORTFOLIO</span>
+                    <h2 class="section-title works-title">ПРИМЕРЫ РАБОТ</h2>
+                    <p class="works-subtitle">Послушайте сведённые треки, биты и студийные релизы, записанные в WaveMusic.</p>
+                </div>
+
+                <div class="works-filters" id="works-filters" role="tablist" aria-label="Фильтр по категориям работ">
+                    <button type="button" class="works-filter-btn active" data-filter="all" role="tab" aria-selected="true">Все работы</button>
+                    <button type="button" class="works-filter-btn" data-filter="mix" role="tab" aria-selected="false">Сведение</button>
+                    <button type="button" class="works-filter-btn" data-filter="trap" role="tab" aria-selected="false">Трэп / Рэп</button>
+                    <button type="button" class="works-filter-btn" data-filter="beat" role="tab" aria-selected="false">Биты</button>
+                    <button type="button" class="works-filter-btn" data-filter="vocal" role="tab" aria-selected="false">Вокал</button>
+                </div>
+
+                <div class="works-player-shell">
+                    <div class="works-tracklist" id="works-list" aria-live="polite">
+                        <div class="works-empty">Загружаем треки…</div>
+                    </div>
+
+                    <div class="works-deck" id="works-deck">
+                        <div class="works-deck-controls">
+                            <button type="button" class="works-ctrl-btn" id="works-prev-btn" aria-label="Предыдущий трек" title="Предыдущий трек">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+                            </button>
+                            <button type="button" class="works-play-main" id="works-play-btn" aria-label="Воспроизвести / Пауза" title="Воспроизвести / Пауза">
+                                <svg id="works-play-icon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                                <svg id="works-pause-icon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" style="display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                            </button>
+                            <button type="button" class="works-ctrl-btn" id="works-next-btn" aria-label="Следующий трек" title="Следующий трек">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                            </button>
+                        </div>
+
+                        <div class="works-deck-center">
+                            <div class="works-deck-meta">
+                                <span class="works-now-title" id="works-now-title">Выберите трек</span>
+                                <span class="works-now-time"><span id="works-cur-time">0:00</span> / <span id="works-dur-time">0:00</span></span>
+                            </div>
+                            <div class="works-scrubber" id="works-scrubber" role="slider" tabindex="0" aria-label="Перемотка трека" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                                <div class="works-scrubber-track">
+                                    <div class="works-scrubber-fill" id="works-scrubber-fill"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="works-deck-vol">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                            <input type="range" id="works-vol-slider" min="0" max="1" step="0.02" value="0.85" aria-label="Громкость плеера портфолио">
+                        </div>
+                    </div>
+                    <p class="works-status" id="works-status" role="status" aria-live="polite"></p>
+                    <audio id="works-audio" preload="none"></audio>
+                </div>
             </div>
         </section>
 
@@ -1100,7 +1163,7 @@
     </div>
 
     <script defer src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-    <script src="script.js?v=2.8" defer></script>
+    <script src="script.js?v=2.9" defer></script>
     <script src="booking.js?v=2.0" defer></script>
 
     <!-- Встраиваемый AI Чат-бот поддержки (кнопка в левом нижнем углу) -->

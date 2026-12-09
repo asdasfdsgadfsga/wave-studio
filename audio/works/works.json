@@ -1,0 +1,22 @@
+[
+  {
+    "id": "backspace-master",
+    "title": "backspace (Final Master)",
+    "artist": "IllBEINSIDE(WPM)",
+    "category": "mix",
+    "categoryLabel": "Сведение и мастеринг",
+    "bpm": "120 BPM",
+    "tags": ["Trap / Synthwave", "24-bit Master"],
+    "src": "audio/demo_mastered.mp3"
+  },
+  {
+    "id": "m1k-ttg",
+    "title": "ТТГ (prod. WaveMusic)",
+    "artist": "M1klussshevskiy",
+    "category": "trap",
+    "categoryLabel": "Трэп / Рэп",
+    "bpm": "140 BPM",
+    "tags": ["Запись вокала", "Сведение"],
+    "src": "audio/m1klussshevskiy_ttg.mp3"
+  }
+]

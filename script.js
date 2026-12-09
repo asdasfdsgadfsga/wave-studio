@@ -765,9 +765,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!isPlaying) {
             try {
-                // Ставим на паузу плеер отзывов, чтобы треки не играли одновременно
+                // Ставим на паузу плеер отзывов и плеер портфолио, чтобы треки не играли одновременно
                 const m1kOther = document.getElementById('m1k-global-audio');
                 if (m1kOther && !m1kOther.paused) m1kOther.pause();
+                if (window.__wavePauseWorks) window.__wavePauseWorks();
 
                 if (activeAudio.ended) seekTo(0);
                 if (!pendingSeeks.size && !activeAudio.seeking && !inactiveAudio.seeking) {
@@ -1306,8 +1307,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (m1kAudio.paused) {
-            // Ставим на паузу A/B-стенд, чтобы два плеера не накладывались
+            // Ставим на паузу A/B-стенд и плеер портфолио, чтобы треки не накладывались
             if (window.__wavePauseShowcase) window.__wavePauseShowcase();
+            if (window.__wavePauseWorks) window.__wavePauseWorks();
             const playPromise = m1kAudio.play();
             if (playPromise !== undefined) {
                 playPromise
@@ -2871,5 +2873,232 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             footerBg.classList.add('is-loaded');
         }
+    }
+
+    // ===================================================
+    // ПОРТФОЛИО: ПЛЕЕР ПРИМЕРОВ РАБОТ (#works)
+    // ===================================================
+    const worksListEl = document.getElementById('works-list');
+    const worksAudio = document.getElementById('works-audio');
+    const worksPlayBtn = document.getElementById('works-play-btn');
+    const worksPrevBtn = document.getElementById('works-prev-btn');
+    const worksNextBtn = document.getElementById('works-next-btn');
+    const worksPlayIcon = document.getElementById('works-play-icon');
+    const worksPauseIcon = document.getElementById('works-pause-icon');
+    const worksNowTitle = document.getElementById('works-now-title');
+    const worksCurTime = document.getElementById('works-cur-time');
+    const worksDurTime = document.getElementById('works-dur-time');
+    const worksScrubber = document.getElementById('works-scrubber');
+    const worksScrubberFill = document.getElementById('works-scrubber-fill');
+    const worksVolSlider = document.getElementById('works-vol-slider');
+    const worksStatus = document.getElementById('works-status');
+    const worksFilterBtns = Array.from(document.querySelectorAll('.works-filter-btn'));
+
+    if (worksListEl && worksAudio && worksPlayBtn) {
+        const FALLBACK_WORKS = [
+            { id: 'backspace-master', title: 'backspace (Final Master)', artist: 'IllBEINSIDE(WPM)', category: 'mix', categoryLabel: 'Сведение и мастеринг', bpm: '120 BPM', tags: ['Trap / Synthwave', '24-bit Master'], src: 'audio/demo_mastered.mp3' },
+            { id: 'm1k-ttg', title: 'ТТГ (prod. WaveMusic)', artist: 'M1klussshevskiy', category: 'trap', categoryLabel: 'Трэп / Рэп', bpm: '140 BPM', tags: ['Запись вокала', 'Сведение'], src: 'audio/m1klussshevskiy_ttg.mp3' }
+        ];
+
+        let allTracks = [];
+        let activeFilter = 'all';
+        let currentTrackId = null;
+
+        worksAudio.volume = worksVolSlider ? Number(worksVolSlider.value) : 0.85;
+
+        const fmtTime = (sec) => {
+            if (!Number.isFinite(sec) || sec < 0) return '0:00';
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        };
+
+        const getVisibleTracks = () => activeFilter === 'all'
+            ? allTracks
+            : allTracks.filter(t => t.category === activeFilter);
+
+        const syncPlayIcons = () => {
+            const isPlaying = !worksAudio.paused && !worksAudio.ended;
+            if (worksPlayIcon) worksPlayIcon.style.display = isPlaying ? 'none' : 'block';
+            if (worksPauseIcon) worksPauseIcon.style.display = isPlaying ? 'block' : 'none';
+            worksListEl.querySelectorAll('.works-track-row').forEach(row => {
+                const match = row.dataset.trackId === currentTrackId;
+                row.classList.toggle('is-active', match);
+                row.classList.toggle('is-playing', match && isPlaying);
+            });
+        };
+
+        function pauseWorks() {
+            if (!worksAudio.paused) worksAudio.pause();
+            syncPlayIcons();
+        }
+        window.__wavePauseWorks = pauseWorks;
+
+        async function playTrack(track) {
+            if (!track) return;
+            if (worksStatus) worksStatus.textContent = '';
+
+            // Пауза других плееров на странице
+            if (window.__wavePauseShowcase) window.__wavePauseShowcase();
+            const m1kOther = document.getElementById('m1k-global-audio');
+            if (m1kOther && !m1kOther.paused) m1kOther.pause();
+
+            const sameTrack = currentTrackId === track.id;
+            if (sameTrack) {
+                if (worksAudio.paused) {
+                    try { await worksAudio.play(); } catch (err) {
+                        if (worksStatus) worksStatus.textContent = 'Не удалось воспроизвести файл: ' + track.src;
+                    }
+                } else {
+                    worksAudio.pause();
+                }
+                syncPlayIcons();
+                return;
+            }
+
+            currentTrackId = track.id;
+            worksAudio.src = track.src;
+            if (worksNowTitle) worksNowTitle.textContent = `${track.artist} — ${track.title}`;
+            if (worksCurTime) worksCurTime.textContent = '0:00';
+            if (worksDurTime) worksDurTime.textContent = '0:00';
+            if (worksScrubberFill) worksScrubberFill.style.width = '0%';
+            syncPlayIcons();
+
+            try {
+                await worksAudio.play();
+            } catch (err) {
+                if (worksStatus) worksStatus.textContent = `Файл не найден или недоступен: ${track.src}`;
+            }
+            syncPlayIcons();
+        }
+
+        function renderTracks() {
+            const list = getVisibleTracks();
+            worksListEl.replaceChildren();
+            if (!list.length) {
+                const empty = document.createElement('div');
+                empty.className = 'works-empty';
+                empty.textContent = 'В этой категории пока нет загруженных треков — добавьте файлы в audio/works/works.json.';
+                worksListEl.appendChild(empty);
+                return;
+            }
+            list.forEach(track => {
+                const row = document.createElement('button');
+                row.type = 'button';
+                row.className = 'works-track-row';
+                row.dataset.trackId = track.id;
+
+                const btnBox = document.createElement('span');
+                btnBox.className = 'works-row-btn';
+                btnBox.innerHTML = '<svg class="works-row-play-icon" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span class="works-eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>';
+
+                const info = document.createElement('span');
+                info.className = 'works-row-info';
+                const titleEl = document.createElement('span');
+                titleEl.className = 'works-row-title';
+                titleEl.textContent = track.title || 'Без названия';
+                const artistEl = document.createElement('span');
+                artistEl.className = 'works-row-artist';
+                artistEl.textContent = [track.artist, track.categoryLabel, track.bpm].filter(Boolean).join(' · ');
+                info.append(titleEl, artistEl);
+
+                const tagsWrap = document.createElement('span');
+                tagsWrap.className = 'works-row-tags';
+                (Array.isArray(track.tags) ? track.tags : []).forEach(tagText => {
+                    const tag = document.createElement('span');
+                    tag.className = 'works-tag';
+                    tag.textContent = tagText;
+                    tagsWrap.appendChild(tag);
+                });
+
+                row.append(btnBox, info, tagsWrap);
+                row.addEventListener('click', () => playTrack(track));
+                worksListEl.appendChild(row);
+            });
+            syncPlayIcons();
+        }
+
+        function stepTrack(delta) {
+            const list = getVisibleTracks();
+            if (!list.length) return;
+            const idx = list.findIndex(t => t.id === currentTrackId);
+            const nextIdx = idx === -1 ? 0 : (idx + delta + list.length) % list.length;
+            playTrack(list[nextIdx]);
+        }
+
+        worksPlayBtn.addEventListener('click', () => {
+            const list = getVisibleTracks();
+            const current = allTracks.find(t => t.id === currentTrackId) || list[0];
+            if (current) playTrack(current);
+        });
+        worksPrevBtn?.addEventListener('click', () => stepTrack(-1));
+        worksNextBtn?.addEventListener('click', () => stepTrack(1));
+
+        worksFilterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeFilter = btn.dataset.filter || 'all';
+                worksFilterBtns.forEach(b => {
+                    const active = b === btn;
+                    b.classList.toggle('active', active);
+                    b.setAttribute('aria-selected', String(active));
+                });
+                renderTracks();
+            });
+        });
+
+        worksAudio.addEventListener('timeupdate', () => {
+            const cur = worksAudio.currentTime || 0;
+            const dur = worksAudio.duration || 0;
+            if (worksCurTime) worksCurTime.textContent = fmtTime(cur);
+            if (worksDurTime && Number.isFinite(dur) && dur > 0) worksDurTime.textContent = fmtTime(dur);
+            const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
+            if (worksScrubberFill) worksScrubberFill.style.width = `${pct.toFixed(2)}%`;
+            if (worksScrubber) worksScrubber.setAttribute('aria-valuenow', String(Math.round(pct)));
+        });
+        worksAudio.addEventListener('loadedmetadata', () => {
+            if (worksDurTime && Number.isFinite(worksAudio.duration)) {
+                worksDurTime.textContent = fmtTime(worksAudio.duration);
+            }
+        });
+        worksAudio.addEventListener('play', syncPlayIcons);
+        worksAudio.addEventListener('pause', syncPlayIcons);
+        worksAudio.addEventListener('ended', () => stepTrack(1));
+
+        if (worksScrubber) {
+            const seekByClientX = (clientX) => {
+                if (!Number.isFinite(worksAudio.duration) || worksAudio.duration <= 0) return;
+                const rect = worksScrubber.getBoundingClientRect();
+                const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+                worksAudio.currentTime = ratio * worksAudio.duration;
+            };
+            let scrubbing = false;
+            worksScrubber.addEventListener('pointerdown', e => {
+                scrubbing = true;
+                worksScrubber.setPointerCapture(e.pointerId);
+                seekByClientX(e.clientX);
+            });
+            worksScrubber.addEventListener('pointermove', e => { if (scrubbing) seekByClientX(e.clientX); });
+            const endScrub = () => { scrubbing = false; };
+            worksScrubber.addEventListener('pointerup', endScrub);
+            worksScrubber.addEventListener('pointercancel', endScrub);
+        }
+
+        worksVolSlider?.addEventListener('input', e => {
+            worksAudio.volume = Math.max(0, Math.min(1, Number(e.target.value) || 0));
+        });
+
+        fetch('audio/works/works.json', { cache: 'no-cache' })
+            .then(r => (r.ok ? r.json() : FALLBACK_WORKS))
+            .then(data => {
+                allTracks = Array.isArray(data) && data.length ? data : FALLBACK_WORKS;
+                if (allTracks[0] && worksNowTitle) {
+                    worksNowTitle.textContent = `${allTracks[0].artist} — ${allTracks[0].title}`;
+                }
+                renderTracks();
+            })
+            .catch(() => {
+                allTracks = FALLBACK_WORKS;
+                renderTracks();
+            });
     }
 });
