@@ -2669,4 +2669,92 @@ document.addEventListener('DOMContentLoaded', () => {
     const updateVisibility = () => document.body.classList.toggle('page-hidden', document.hidden);
     document.addEventListener('visibilitychange', updateVisibility);
     updateVisibility();
+
+    // Плавное перелистывание секций с первого щелчка колеса мыши (устраняет отскок CSS scroll-snap)
+    const scrollContainer = document.querySelector('.scroll-container');
+    const scrollSections = Array.from(document.querySelectorAll('.scroll-container > .scroll-section'));
+    if (scrollContainer && scrollSections.length > 1) {
+        let isPaging = false;
+        let pagingRaf = null;
+        let wheelCooldownUntil = 0;
+
+        function getCurrentSectionIndex() {
+            const scrollTop = scrollContainer.scrollTop;
+            let closestIdx = 0;
+            let minDist = Infinity;
+            for (let i = 0; i < scrollSections.length; i++) {
+                const dist = Math.abs(scrollSections[i].offsetTop - scrollTop);
+                if (dist < minDist) {
+                    minDist = dist;
+                    closestIdx = i;
+                }
+            }
+            return closestIdx;
+        }
+
+        function smoothScrollToSection(targetIndex) {
+            const clamped = Math.max(0, Math.min(scrollSections.length - 1, targetIndex));
+            const targetTop = scrollSections[clamped].offsetTop;
+            const startTop = scrollContainer.scrollTop;
+            const distance = targetTop - startTop;
+            if (Math.abs(distance) < 2) return;
+
+            if (pagingRaf) cancelAnimationFrame(pagingRaf);
+            isPaging = true;
+            scrollContainer.style.scrollSnapType = 'none';
+            scrollContainer.style.scrollBehavior = 'auto';
+
+            const duration = 560;
+            const startTime = performance.now();
+
+            function step(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(1, elapsed / duration);
+                // easeOutCubic
+                const eased = 1 - Math.pow(1 - progress, 3);
+                scrollContainer.scrollTop = startTop + distance * eased;
+
+                if (progress < 1) {
+                    pagingRaf = requestAnimationFrame(step);
+                } else {
+                    scrollContainer.scrollTop = targetTop;
+                    scrollContainer.style.scrollSnapType = '';
+                    scrollContainer.style.scrollBehavior = '';
+                    isPaging = false;
+                    pagingRaf = null;
+                }
+            }
+            pagingRaf = requestAnimationFrame(step);
+        }
+
+        scrollContainer.addEventListener('wheel', (e) => {
+            if (window.innerWidth <= 900) return;
+            if (e.ctrlKey || Math.abs(e.deltaY) < 4) return;
+            if (document.querySelector('.gallery-lightbox.active, .modal-overlay.active')) return;
+
+            // Если курсор над внутренним прокручиваемым блоком, сначала даём прокрутить его
+            let el = e.target;
+            while (el && el !== scrollContainer) {
+                const st = getComputedStyle(el);
+                if ((st.overflowY === 'auto' || st.overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 2) {
+                    const atTop = el.scrollTop <= 0;
+                    const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
+                    if ((e.deltaY < 0 && !atTop) || (e.deltaY > 0 && !atBottom)) return;
+                }
+                el = el.parentElement;
+            }
+
+            e.preventDefault();
+            const now = performance.now();
+            if (isPaging || now < wheelCooldownUntil) return;
+
+            const dir = e.deltaY > 0 ? 1 : -1;
+            const currentIdx = getCurrentSectionIndex();
+            const nextIdx = Math.max(0, Math.min(scrollSections.length - 1, currentIdx + dir));
+            if (nextIdx === currentIdx) return;
+
+            wheelCooldownUntil = now + 620;
+            smoothScrollToSection(nextIdx);
+        }, { passive: false });
+    }
 });

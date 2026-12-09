@@ -291,6 +291,7 @@ body {
 .eq-bar {
     will-change: height, opacity;
     width: 10vw;
+    height: var(--h, 55vh);
     background-color: #7b2cbf;
     border-radius: 5vw;
     box-shadow: 0 0 50px #9d4edd;
