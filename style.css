@@ -1952,10 +1952,12 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
 
 .ab-progress-bar-wrap {
     position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
+    bottom: 4px;
+    left: 8px;
+    right: 8px;
+    width: auto;
     height: 4px;
+    border-radius: 999px;
     background: rgba(255, 255, 255, 0.08);
 }
 
@@ -1993,12 +1995,14 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
 .ab-controls-left {
     display: flex;
     align-items: center;
-    gap: 18px;
+    flex-wrap: wrap;
+    gap: 14px 18px;
 }
 
 .ab-play-btn {
     width: 48px;
     height: 48px;
+    flex-shrink: 0;
     border-radius: 50%;
     background: rgba(22, 12, 34, 0.85);
     border: 1px solid rgba(199, 125, 255, 0.32);
@@ -2144,13 +2148,20 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     gap: 10px;
 }
 
-/* РђРґР°РїС‚РёРІ РґР»СЏ Showcase */
+/* Адаптив для Showcase */
 @media (max-width: 768px) {
+    .showcase-section {
+        height: auto;
+        min-height: 100vh;
+        padding: 78px 14px 104px;
+    }
     .showcase-title { font-size: 1.8rem; }
-    .ab-player-card { padding: 20px; }
+    .ab-player-card { padding: 18px; }
     .ab-player-top { flex-direction: column; align-items: flex-start; }
     .ab-mode-switch { width: 100%; justify-content: space-between; }
     .ab-mode-btn { flex: 1; justify-content: center; padding: 8px 10px; font-size: 0.75rem; }
+    .ab-controls-left { gap: 10px 12px; }
+    .ab-state-indicator { font-size: 0.66rem; letter-spacing: 1px; }
     .ab-specs-grid { grid-template-columns: 1fr; }
     .showcase-cta { flex-direction: column; }
     .showcase-cta a { margin-left: 0 !important; margin-top: 10px; }
@@ -2473,11 +2484,11 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
 }
 
 .gear-prev {
-    left: 20px;
+    left: clamp(20px, 14vw, 220px);
 }
 
 .gear-next {
-    right: 20px;
+    right: clamp(220px, 16vw, 240px);
 }
 
 /* РџР°РіРёРЅР°С†РёСЏ (РЅРµРѕРЅРѕРІС‹Рµ С‚РѕС‡РєРё) */
@@ -3020,8 +3031,8 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65), 0 0 12px rgba(157, 78, 221, 0.22);
 }
 
-.reviews-prev { left: 20px; }
-.reviews-next { right: 20px; }
+.reviews-prev { left: clamp(20px, 14vw, 220px); }
+.reviews-next { right: clamp(220px, 16vw, 240px); }
 
 /* РџР°РіРёРЅР°С†РёСЏ */
 .reviews-pagination {
@@ -4108,7 +4119,18 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     .hero { padding: 0 15px !important; justify-content: center !important; }
     
     /* Fix top header */
-    .top-left-header { top: 15px !important; left: 15px !important; right: auto !important; width: auto !important; }
+    .top-left-header {
+        top: 12px !important;
+        left: 12px !important;
+        right: auto !important;
+        width: auto !important;
+        padding: 6px 12px;
+        border-radius: 12px;
+        background: rgba(8, 3, 16, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
     .top-left-logo img { width: 24px !important; height: 24px !important; }
     .top-left-logo-text { font-size: 1rem !important; }
     
@@ -4431,7 +4453,7 @@ body.page-hidden .scroll-section *::after {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 64px 24px 24px;
+    padding: 84px 24px 82px;
     background:
         radial-gradient(ellipse 55% 45% at 14% 18%, rgba(157, 78, 221, 0.14) 0%, transparent 65%),
         radial-gradient(ellipse 50% 45% at 88% 82%, rgba(90, 40, 180, 0.12) 0%, transparent 65%),
@@ -5045,6 +5067,10 @@ body.page-hidden .scroll-section *::after {
     color: #ffffff;
 }
 
+.works-mute-btn.is-muted {
+    color: #ff8e8e;
+}
+
 .works-book-btn {
     padding: 9px 16px !important;
     font-size: 0.74rem !important;
@@ -5075,7 +5101,7 @@ body.page-hidden .scroll-section *::after {
     .works-section {
         height: auto;
         min-height: 100vh;
-        padding: 74px 16px 90px;
+        padding: 78px 16px 104px;
     }
     .works-shell {
         max-height: none;

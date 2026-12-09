@@ -53,16 +53,19 @@ test('full file remains playable without Range or with an unsupported Range', as
     assert.equal((await requestAudio({ Range: 'bytes=20-', 'If-Range': '"wav-v1"' })).status, 206);
 });
 
-test('HEAD advertises seeking and unrelated audio keeps its existing route', async () => {
+test('HEAD advertises seeking for demo and portfolio audio while non-audio keeps its route', async () => {
     const response = await requestAudio({ Range: 'bytes=20-30' }, 'HEAD');
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('Content-Length'), '100');
     assert.equal(response.headers.get('Accept-Ranges'), 'bytes');
     assert.equal((await response.arrayBuffer()).byteLength, 0);
-    assert.equal((await requestAudio({}, 'GET', '/audio/m1klussshevskiy_ttg.mp3')).status, 202);
+    assert.equal((await requestAudio({}, 'GET', '/audio/works/works.json')).status, 202);
     assert.equal((await requestAudio({}, 'POST')).status, 202);
     assert.equal((await requestAudio({ Range: 'bytes=0-9' }, 'GET', '/audio/demo_raw.mp3?v=opt-1')).status, 206);
     assert.equal((await requestAudio({ Range: 'bytes=0-9' }, 'GET', '/audio/demo_mastered.mp3?v=opt-1')).status, 206);
+    assert.equal((await requestAudio({ Range: 'bytes=0-9' }, 'GET', '/audio/works/glitch_track.mp3')).status, 206);
+    assert.equal((await requestAudio({ Range: 'bytes=0-9' }, 'GET', '/audio/works/yaroslave%20-%20happy%20(prod%20by%20illbeinside).mp3')).status, 206);
+    assert.equal((await requestAudio({ Range: 'bytes=0-9' }, 'GET', '/audio/m1klussshevskiy_ttg.mp3')).status, 206);
 });
 
 test('Pages assets without Content-Length still support seeking and HEAD', async () => {

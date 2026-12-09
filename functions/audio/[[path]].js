@@ -1,8 +1,9 @@
-// Pages static assets return 200 for Range requests. Serve the two A/B demo tracks
-// with byte ranges so browsers can seek before downloading the entire track.
+// Pages static assets return 200 for Range requests. Serve audio files under /audio/
+// with byte ranges so browsers can seek smoothly across A/B demo, portfolio, and review players.
 export async function onRequest({ request, env, next }) {
     const url = new URL(request.url);
-    if (!/^\/audio\/demo_(raw|mastered)\.(wav|mp3)$/.test(url.pathname) ||
+    if (!/^\/audio\/(?:[A-Za-z0-9._~%()+ -]+\/)*[A-Za-z0-9._~%()+ -]+\.(?:wav|mp3|ogg|m4a)$/i.test(url.pathname) ||
+        url.pathname.includes('..') ||
         !['GET', 'HEAD'].includes(request.method)) return next();
 
     url.search = '';

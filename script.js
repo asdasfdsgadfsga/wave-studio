@@ -3023,6 +3023,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const muted = worksAudio.muted || worksAudio.volume === 0;
             if (worksVolIconOn) worksVolIconOn.style.display = muted ? 'none' : 'block';
             if (worksVolIconOff) worksVolIconOff.style.display = muted ? 'block' : 'none';
+            if (worksMuteBtn) {
+                worksMuteBtn.classList.toggle('is-muted', muted);
+                worksMuteBtn.setAttribute('aria-pressed', String(muted));
+            }
         }
 
         function syncMiniWaveProgress(pct) {
