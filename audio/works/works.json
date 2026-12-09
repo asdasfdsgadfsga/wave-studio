@@ -1,5 +1,25 @@
 [
   {
+    "id": "moonlight",
+    "title": "moonlight",
+    "artist": "WaveMusic",
+    "category": "beat",
+    "categoryLabel": "Бит / Продакшн",
+    "bpm": "320 kbps",
+    "tags": ["FL Studio", "Studio Master"],
+    "src": "audio/works/moonlight.mp3"
+  },
+  {
+    "id": "opiumax",
+    "title": "opiumax",
+    "artist": "WaveMusic",
+    "category": "trap",
+    "categoryLabel": "Трэп / Opium",
+    "bpm": "320 kbps",
+    "tags": ["Opium / Trap", "Studio Master"],
+    "src": "audio/works/opiumax.mp3"
+  },
+  {
     "id": "backspace-master",
     "title": "backspace (Final Master)",
     "artist": "IllBEINSIDE(WPM)",

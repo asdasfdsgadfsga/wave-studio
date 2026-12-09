@@ -2876,7 +2876,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ===================================================
-    // ПОРТФОЛИО: ПЛЕЕР ПРИМЕРОВ РАБОТ (#works)
+    // ПОРТФОЛИО: ПЛЕЕР ПРИМЕРОВ РАБОТ (#works — в стиле A/B)
     // ===================================================
     const worksListEl = document.getElementById('works-list');
     const worksAudio = document.getElementById('works-audio');
@@ -2885,17 +2885,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const worksNextBtn = document.getElementById('works-next-btn');
     const worksPlayIcon = document.getElementById('works-play-icon');
     const worksPauseIcon = document.getElementById('works-pause-icon');
+    const worksDiscIcon = document.getElementById('works-disc-icon');
     const worksNowTitle = document.getElementById('works-now-title');
+    const worksNowMeta = document.getElementById('works-now-meta');
+    const worksStateText = document.getElementById('works-state-text');
     const worksCurTime = document.getElementById('works-cur-time');
     const worksDurTime = document.getElementById('works-dur-time');
-    const worksScrubber = document.getElementById('works-scrubber');
-    const worksScrubberFill = document.getElementById('works-scrubber-fill');
+    const worksWaveWrap = document.getElementById('works-waveform-wrap');
+    const worksWaveCanvas = document.getElementById('works-wave-canvas');
+    const worksProgressFill = document.getElementById('works-progress-fill');
+    const worksProgressHandle = document.getElementById('works-progress-handle');
     const worksVolSlider = document.getElementById('works-vol-slider');
     const worksStatus = document.getElementById('works-status');
     const worksFilterBtns = Array.from(document.querySelectorAll('.works-filter-btn'));
 
     if (worksListEl && worksAudio && worksPlayBtn) {
         const FALLBACK_WORKS = [
+            { id: 'moonlight', title: 'moonlight', artist: 'WaveMusic', category: 'beat', categoryLabel: 'Бит / Продакшн', bpm: '320 kbps', tags: ['FL Studio', 'Studio Master'], src: 'audio/works/moonlight.mp3' },
+            { id: 'opiumax', title: 'opiumax', artist: 'WaveMusic', category: 'trap', categoryLabel: 'Трэп / Opium', bpm: '320 kbps', tags: ['Opium / Trap', 'Studio Master'], src: 'audio/works/opiumax.mp3' },
             { id: 'backspace-master', title: 'backspace (Final Master)', artist: 'IllBEINSIDE(WPM)', category: 'mix', categoryLabel: 'Сведение и мастеринг', bpm: '120 BPM', tags: ['Trap / Synthwave', '24-bit Master'], src: 'audio/demo_mastered.mp3' },
             { id: 'm1k-ttg', title: 'ТТГ (prod. WaveMusic)', artist: 'M1klussshevskiy', category: 'trap', categoryLabel: 'Трэп / Рэп', bpm: '140 BPM', tags: ['Запись вокала', 'Сведение'], src: 'audio/m1klussshevskiy_ttg.mp3' }
         ];
@@ -2903,6 +2910,10 @@ document.addEventListener('DOMContentLoaded', () => {
         let allTracks = [];
         let activeFilter = 'all';
         let currentTrackId = null;
+        let worksAudioCtx = null;
+        let worksAnalyser = null;
+        let worksDataArray = null;
+        let refreshWorksWave = () => {};
 
         worksAudio.volume = worksVolSlider ? Number(worksVolSlider.value) : 0.85;
 
@@ -2917,15 +2928,84 @@ document.addEventListener('DOMContentLoaded', () => {
             ? allTracks
             : allTracks.filter(t => t.category === activeFilter);
 
+        const numBars = 64;
+        const barHeights = new Array(numBars).fill(0.5);
+        function buildTrackProfile(seedStr) {
+            let seed = 17;
+            const s = String(seedStr || 'wave');
+            for (let i = 0; i < s.length; i++) seed = (seed * 31 + s.charCodeAt(i)) % 9973;
+            const p1 = 0.35 + (seed % 25) * 0.014;
+            const p2 = 0.72 + ((seed >> 3) % 25) * 0.018;
+            const phase = (seed % 100) * 0.06;
+            for (let i = 0; i < numBars; i++) {
+                const centerDist = Math.abs(i - numBars / 2) / (numBars / 2);
+                const base = (1 - Math.pow(centerDist, 1.35)) * 0.72 + 0.18;
+                const variation = Math.sin(i * p1 + phase) * 0.18 + Math.cos(i * p2 - phase) * 0.12;
+                barHeights[i] = Math.max(0.14, Math.min(0.95, base + variation));
+            }
+        }
+        buildTrackProfile('moonlight');
+
+        function initWorksWebAudio() {
+            if (worksAudioCtx) {
+                if (worksAudioCtx.state === 'suspended') worksAudioCtx.resume().catch(() => {});
+                return;
+            }
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            try {
+                worksAudioCtx = new AudioCtx();
+                worksAnalyser = worksAudioCtx.createAnalyser();
+                worksAnalyser.fftSize = 128;
+                worksAnalyser.smoothingTimeConstant = 0.82;
+                const src = worksAudioCtx.createMediaElementSource(worksAudio);
+                src.connect(worksAnalyser);
+                worksAnalyser.connect(worksAudioCtx.destination);
+                worksDataArray = new Uint8Array(worksAnalyser.frequencyBinCount);
+            } catch (_) {
+                worksAnalyser = null;
+            }
+        }
+
+        function updateTrackHeader(track) {
+            if (!track) return;
+            if (worksNowTitle) worksNowTitle.textContent = `${track.artist || 'WaveMusic'} — ${track.title || 'Без названия'}`;
+            if (worksNowMeta) {
+                const parts = [track.categoryLabel, track.bpm, ...(Array.isArray(track.tags) ? track.tags : [])].filter(Boolean);
+                worksNowMeta.textContent = parts.join(' • ');
+            }
+            if (worksStateText) {
+                const badgeParts = ['PORTFOLIO', track.categoryLabel || 'STUDIO MASTER'].filter(Boolean);
+                worksStateText.textContent = badgeParts.join(' • ').toUpperCase();
+            }
+        }
+
         const syncPlayIcons = () => {
             const isPlaying = !worksAudio.paused && !worksAudio.ended;
             if (worksPlayIcon) worksPlayIcon.style.display = isPlaying ? 'none' : 'block';
             if (worksPauseIcon) worksPauseIcon.style.display = isPlaying ? 'block' : 'none';
-            worksListEl.querySelectorAll('.works-track-row').forEach(row => {
-                const match = row.dataset.trackId === currentTrackId;
-                row.classList.toggle('is-active', match);
-                row.classList.toggle('is-playing', match && isPlaying);
+            if (worksDiscIcon) worksDiscIcon.classList.toggle('playing', isPlaying);
+            worksListEl.querySelectorAll('.works-track-card').forEach(card => {
+                const match = card.dataset.trackId === currentTrackId;
+                card.classList.toggle('active', match);
+                card.classList.toggle('is-playing', match && isPlaying);
             });
+            refreshWorksWave();
+        };
+
+        const syncProgressUi = () => {
+            const cur = worksAudio.currentTime || 0;
+            const dur = Number.isFinite(worksAudio.duration) && worksAudio.duration > 0 ? worksAudio.duration : 0;
+            const pct = dur > 0 ? Math.min(100, Math.max(0, (cur / dur) * 100)) : 0;
+            if (worksCurTime) worksCurTime.textContent = fmtTime(cur);
+            if (worksDurTime) worksDurTime.textContent = fmtTime(dur);
+            if (worksProgressFill) worksProgressFill.style.width = `${pct.toFixed(2)}%`;
+            if (worksProgressHandle) worksProgressHandle.style.left = `${pct.toFixed(2)}%`;
+            if (worksWaveWrap) {
+                worksWaveWrap.setAttribute('aria-valuemax', String(Math.round(dur || 100)));
+                worksWaveWrap.setAttribute('aria-valuenow', String(Math.round(cur)));
+                worksWaveWrap.setAttribute('aria-valuetext', `${fmtTime(cur)} из ${fmtTime(dur)}`);
+            }
         };
 
         function pauseWorks() {
@@ -2943,10 +3023,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const m1kOther = document.getElementById('m1k-global-audio');
             if (m1kOther && !m1kOther.paused) m1kOther.pause();
 
-            const sameTrack = currentTrackId === track.id;
+            initWorksWebAudio();
+
+            const sameTrack = currentTrackId === track.id && worksAudio.src;
             if (sameTrack) {
                 if (worksAudio.paused) {
-                    try { await worksAudio.play(); } catch (err) {
+                    try { await worksAudio.play(); } catch (_) {
                         if (worksStatus) worksStatus.textContent = 'Не удалось воспроизвести файл: ' + track.src;
                     }
                 } else {
@@ -2957,16 +3039,18 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             currentTrackId = track.id;
+            buildTrackProfile(track.id);
+            updateTrackHeader(track);
             worksAudio.src = track.src;
-            if (worksNowTitle) worksNowTitle.textContent = `${track.artist} — ${track.title}`;
             if (worksCurTime) worksCurTime.textContent = '0:00';
             if (worksDurTime) worksDurTime.textContent = '0:00';
-            if (worksScrubberFill) worksScrubberFill.style.width = '0%';
+            if (worksProgressFill) worksProgressFill.style.width = '0%';
+            if (worksProgressHandle) worksProgressHandle.style.left = '0%';
             syncPlayIcons();
 
             try {
                 await worksAudio.play();
-            } catch (err) {
+            } catch (_) {
                 if (worksStatus) worksStatus.textContent = `Файл не найден или недоступен: ${track.src}`;
             }
             syncPlayIcons();
@@ -2983,37 +3067,33 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             list.forEach(track => {
-                const row = document.createElement('button');
-                row.type = 'button';
-                row.className = 'works-track-row';
-                row.dataset.trackId = track.id;
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'ab-spec-card master-spec works-track-card';
+                card.dataset.trackId = track.id;
 
-                const btnBox = document.createElement('span');
-                btnBox.className = 'works-row-btn';
-                btnBox.innerHTML = '<svg class="works-row-play-icon" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span class="works-eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>';
+                const top = document.createElement('div');
+                top.className = 'works-card-top';
 
-                const info = document.createElement('span');
-                info.className = 'works-row-info';
-                const titleEl = document.createElement('span');
-                titleEl.className = 'works-row-title';
-                titleEl.textContent = track.title || 'Без названия';
-                const artistEl = document.createElement('span');
-                artistEl.className = 'works-row-artist';
-                artistEl.textContent = [track.artist, track.categoryLabel, track.bpm].filter(Boolean).join(' · ');
-                info.append(titleEl, artistEl);
+                const label = document.createElement('div');
+                label.className = 'spec-label';
+                label.textContent = [track.categoryLabel || 'Портфолио', track.bpm].filter(Boolean).join(' • ');
 
-                const tagsWrap = document.createElement('span');
-                tagsWrap.className = 'works-row-tags';
-                (Array.isArray(track.tags) ? track.tags : []).forEach(tagText => {
-                    const tag = document.createElement('span');
-                    tag.className = 'works-tag';
-                    tag.textContent = tagText;
-                    tagsWrap.appendChild(tag);
-                });
+                const eq = document.createElement('span');
+                eq.className = 'works-eq-bars';
+                eq.setAttribute('aria-hidden', 'true');
+                eq.innerHTML = '<span></span><span></span><span></span>';
 
-                row.append(btnBox, info, tagsWrap);
-                row.addEventListener('click', () => playTrack(track));
-                worksListEl.appendChild(row);
+                top.append(label, eq);
+
+                const status = document.createElement('div');
+                status.className = 'spec-status';
+                const tagSuffix = Array.isArray(track.tags) && track.tags.length ? ` • ${track.tags[0]}` : '';
+                status.textContent = `${track.artist || 'WaveMusic'} — ${track.title || 'Без названия'}${tagSuffix}`;
+
+                card.append(top, status);
+                card.addEventListener('click', () => playTrack(track));
+                worksListEl.appendChild(card);
             });
             syncPlayIcons();
         }
@@ -3027,8 +3107,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         worksPlayBtn.addEventListener('click', () => {
+            if (!worksAudio.paused) {
+                worksAudio.pause();
+                syncPlayIcons();
+                return;
+            }
             const list = getVisibleTracks();
-            const current = allTracks.find(t => t.id === currentTrackId) || list[0];
+            const current = list.find(t => t.id === currentTrackId) || list[0] || allTracks[0];
             if (current) playTrack(current);
         });
         worksPrevBtn?.addEventListener('click', () => stepTrack(-1));
@@ -3046,58 +3131,185 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        worksAudio.addEventListener('timeupdate', () => {
-            const cur = worksAudio.currentTime || 0;
-            const dur = worksAudio.duration || 0;
-            if (worksCurTime) worksCurTime.textContent = fmtTime(cur);
-            if (worksDurTime && Number.isFinite(dur) && dur > 0) worksDurTime.textContent = fmtTime(dur);
-            const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
-            if (worksScrubberFill) worksScrubberFill.style.width = `${pct.toFixed(2)}%`;
-            if (worksScrubber) worksScrubber.setAttribute('aria-valuenow', String(Math.round(pct)));
-        });
-        worksAudio.addEventListener('loadedmetadata', () => {
-            if (worksDurTime && Number.isFinite(worksAudio.duration)) {
-                worksDurTime.textContent = fmtTime(worksAudio.duration);
-            }
-        });
+        worksAudio.addEventListener('timeupdate', () => { syncProgressUi(); refreshWorksWave(); });
+        worksAudio.addEventListener('loadedmetadata', () => { syncProgressUi(); refreshWorksWave(); });
+        worksAudio.addEventListener('seeking', () => { syncProgressUi(); refreshWorksWave(); });
+        worksAudio.addEventListener('seeked', () => { syncProgressUi(); refreshWorksWave(); });
         worksAudio.addEventListener('play', syncPlayIcons);
         worksAudio.addEventListener('pause', syncPlayIcons);
         worksAudio.addEventListener('ended', () => stepTrack(1));
 
-        if (worksScrubber) {
-            const seekByClientX = (clientX) => {
+        if (worksWaveWrap) {
+            let scrubbingPointer = null;
+            const seekToRatio = (ratio) => {
                 if (!Number.isFinite(worksAudio.duration) || worksAudio.duration <= 0) return;
-                const rect = worksScrubber.getBoundingClientRect();
-                const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-                worksAudio.currentTime = ratio * worksAudio.duration;
+                worksAudio.currentTime = Math.max(0, Math.min(1, ratio)) * worksAudio.duration;
+                syncProgressUi();
+                refreshWorksWave();
             };
-            let scrubbing = false;
-            worksScrubber.addEventListener('pointerdown', e => {
-                scrubbing = true;
-                worksScrubber.setPointerCapture(e.pointerId);
-                seekByClientX(e.clientX);
+            const scrubEvent = (e) => {
+                const rect = worksWaveWrap.getBoundingClientRect();
+                if (!rect.width) return;
+                seekToRatio((e.clientX - rect.left) / rect.width);
+            };
+            worksWaveWrap.addEventListener('pointerdown', e => {
+                if (!e.isPrimary || e.button !== 0) return;
+                scrubbingPointer = e.pointerId;
+                worksWaveWrap.setPointerCapture(e.pointerId);
+                worksWaveWrap.focus({ preventScroll: true });
+                worksWaveWrap.classList.add('is-scrubbing');
+                scrubEvent(e);
             });
-            worksScrubber.addEventListener('pointermove', e => { if (scrubbing) seekByClientX(e.clientX); });
-            const endScrub = () => { scrubbing = false; };
-            worksScrubber.addEventListener('pointerup', endScrub);
-            worksScrubber.addEventListener('pointercancel', endScrub);
+            worksWaveWrap.addEventListener('pointermove', e => {
+                if (e.pointerId === scrubbingPointer) scrubEvent(e);
+            });
+            const finishScrub = (e) => {
+                if (e.pointerId !== scrubbingPointer) return;
+                if (e.type === 'pointerup') scrubEvent(e);
+                scrubbingPointer = null;
+                worksWaveWrap.classList.remove('is-scrubbing');
+                if (worksWaveWrap.hasPointerCapture(e.pointerId)) worksWaveWrap.releasePointerCapture(e.pointerId);
+            };
+            for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+                worksWaveWrap.addEventListener(ev, finishScrub);
+            }
+            worksWaveWrap.addEventListener('keydown', e => {
+                if (!Number.isFinite(worksAudio.duration) || worksAudio.duration <= 0) return;
+                const cur = worksAudio.currentTime || 0;
+                const targets = {
+                    ArrowLeft: cur - 2, ArrowDown: cur - 2,
+                    ArrowRight: cur + 2, ArrowUp: cur + 2,
+                    Home: 0, End: worksAudio.duration
+                };
+                if (!(e.key in targets)) return;
+                e.preventDefault();
+                worksAudio.currentTime = Math.max(0, Math.min(worksAudio.duration, targets[e.key]));
+                syncProgressUi();
+                refreshWorksWave();
+            });
         }
 
         worksVolSlider?.addEventListener('input', e => {
-            worksAudio.volume = Math.max(0, Math.min(1, Number(e.target.value) || 0));
+            const v = Math.max(0, Math.min(1, Number(e.target.value) || 0));
+            worksAudio.volume = v;
+            worksVolSlider.setAttribute('aria-valuetext', `${Math.round(v * 100)}%`);
         });
+
+        // Живой визуализатор волны (идентичен #ab-wave-canvas)
+        if (worksWaveCanvas) {
+            const ctx = worksWaveCanvas.getContext('2d');
+            function resizeWorksCanvas() {
+                const dpr = Math.min(2, window.devicePixelRatio || 1);
+                worksWaveCanvas.width = Math.max(1, worksWaveCanvas.parentElement.clientWidth * dpr);
+                worksWaveCanvas.height = Math.max(1, worksWaveCanvas.parentElement.clientHeight * dpr);
+            }
+            resizeWorksCanvas();
+            window.addEventListener('resize', () => { resizeWorksCanvas(); refreshWorksWave(); });
+
+            let waveFrame = null;
+            let waveVisible = false;
+            refreshWorksWave = function () {
+                if (waveFrame !== null) cancelAnimationFrame(waveFrame);
+                waveFrame = null;
+                if (waveVisible && !document.hidden) drawWorksWave();
+            };
+
+            function drawWorksWave() {
+                waveFrame = null;
+                const w = worksWaveCanvas.width;
+                const h = worksWaveCanvas.height;
+                ctx.clearRect(0, 0, w, h);
+
+                const barWidth = (w / numBars) * 0.65;
+                const gap = (w / numBars) * 0.35;
+                const dur = Number.isFinite(worksAudio.duration) && worksAudio.duration > 0 ? worksAudio.duration : 0;
+                const progress = dur > 0 ? Math.min(1, (worksAudio.currentTime || 0) / dur) : 0;
+                const playing = !worksAudio.paused && !worksAudio.ended;
+
+                let hasRealData = false;
+                if (worksAnalyser && playing && worksDataArray) {
+                    worksAnalyser.getByteFrequencyData(worksDataArray);
+                    hasRealData = true;
+                }
+
+                for (let i = 0; i < numBars; i++) {
+                    const x = i * (barWidth + gap) + gap / 2;
+                    let barH = barHeights[i] * (h * 0.72);
+
+                    if (playing) {
+                        if (hasRealData) {
+                            const freqVal = worksDataArray[i] / 255.0;
+                            const reactiveH = (barHeights[i] * 0.35 + freqVal * 0.85) * (h * 0.82) * 1.3;
+                            barH = Math.max(5, Math.min(h * 0.95, reactiveH));
+                        } else {
+                            const pulse = Math.sin((Date.now() / 110) + i * 0.32) * 6.5;
+                            barH = Math.max(5, barHeights[i] * (h * 0.72) + pulse);
+                        }
+                    }
+
+                    const y = (h - barH) / 2;
+                    const isPassed = (i / numBars) <= progress;
+
+                    if (isPassed && (progress > 0 || i === 0)) {
+                        const grad = ctx.createLinearGradient(0, y, 0, y + barH);
+                        grad.addColorStop(0, '#e0aaff');
+                        grad.addColorStop(0.5, '#c77dff');
+                        grad.addColorStop(1, '#7b2cbf');
+                        ctx.fillStyle = grad;
+                        ctx.shadowColor = '#c77dff';
+                        ctx.shadowBlur = playing ? 14 : 6;
+                    } else {
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+                        ctx.shadowBlur = 0;
+                    }
+
+                    ctx.beginPath();
+                    const radius = Math.min(barWidth / 2, 3);
+                    if (ctx.roundRect) {
+                        ctx.roundRect(x, y, barWidth, barH, radius);
+                    } else {
+                        ctx.rect(x, y, barWidth, barH);
+                    }
+                    ctx.fill();
+                }
+
+                if (playing && waveVisible && !document.hidden) {
+                    waveFrame = requestAnimationFrame(drawWorksWave);
+                }
+            }
+
+            const worksSection = document.getElementById('works');
+            if ('IntersectionObserver' in window && worksSection) {
+                new IntersectionObserver(entries => {
+                    waveVisible = entries[0].isIntersecting;
+                    if (waveVisible) resizeWorksCanvas();
+                    refreshWorksWave();
+                }).observe(worksSection);
+            } else {
+                waveVisible = true;
+                refreshWorksWave();
+            }
+            document.addEventListener('visibilitychange', refreshWorksWave);
+        }
 
         fetch('audio/works/works.json', { cache: 'no-cache' })
             .then(r => (r.ok ? r.json() : FALLBACK_WORKS))
             .then(data => {
                 allTracks = Array.isArray(data) && data.length ? data : FALLBACK_WORKS;
-                if (allTracks[0] && worksNowTitle) {
-                    worksNowTitle.textContent = `${allTracks[0].artist} — ${allTracks[0].title}`;
+                if (allTracks[0]) {
+                    currentTrackId = allTracks[0].id;
+                    buildTrackProfile(allTracks[0].id);
+                    updateTrackHeader(allTracks[0]);
                 }
                 renderTracks();
             })
             .catch(() => {
                 allTracks = FALLBACK_WORKS;
+                if (allTracks[0]) {
+                    currentTrackId = allTracks[0].id;
+                    buildTrackProfile(allTracks[0].id);
+                    updateTrackHeader(allTracks[0]);
+                }
                 renderTracks();
             });
     }
